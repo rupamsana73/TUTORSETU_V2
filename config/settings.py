@@ -350,3 +350,9 @@ if env_bool("SUPABASE_STORAGE_ENABLED"):
 if env("BREVO_API_KEY"):
     EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
     ANYMAIL = {"BREVO_API_KEY": env("BREVO_API_KEY")}
+
+DATABASE_MEDIA_ENABLED = env_bool("DATABASE_MEDIA_ENABLED")
+if DATABASE_MEDIA_ENABLED:
+    if env_bool("SUPABASE_STORAGE_ENABLED"):
+        raise ImproperlyConfigured("Choose either database or S3 storage")
+    STORAGES["default"] = {"BACKEND": "core.db_storage.DatabaseStorage"}

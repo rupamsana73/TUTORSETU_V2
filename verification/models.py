@@ -8,7 +8,18 @@ from core.validators import validate_document
 from tutors.models import TutorProfile, VerificationStatus
 
 
-if "verification" in settings.STORAGES:
+if settings.DATABASE_MEDIA_ENABLED:
+    from django.utils.deconstruct import deconstructible
+    from core.db_storage import DatabaseStorage
+
+    @deconstructible
+    class PrivateMediaStorage(DatabaseStorage):
+        prefix = "verification/"
+        name_prefix = "private/verification/"
+
+        def url(self, name):
+            raise ValueError("Use the authorized document endpoint")
+elif "verification" in settings.STORAGES:
     from django.utils.deconstruct import deconstructible
     from storages.backends.s3 import S3Storage
 

@@ -38,3 +38,7 @@ if settings.DEBUG:
         path("media/private/<path:path>", private_media_forbidden),
     ]
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+if settings.DATABASE_MEDIA_ENABLED:
+    from core.db_storage import stored_image
+    urlpatterns += [path("uploads/<str:name>", stored_image, name="stored_image")]

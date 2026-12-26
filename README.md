@@ -203,3 +203,14 @@ calendar & Google Calendar sync, WhatsApp & push notifications, homework/assignm
 attendance & learning progress, referral system, React Native mobile app.
 The models and service layer are designed for these to be added without rewrites;
 payment models are intentionally not active in the MVP.
+
+### Existing Render service
+
+The original service uses the TUTORSETU_V2.wsgi alias with
+`GUNICORN_CMD_ARGS=--config gunicorn_render.py --workers 1 --threads 3 --timeout 90`.
+This runs static collection and migrations before serving. It uses
+`DATABASE_MEDIA_ENABLED=True` instead of S3 for small demo uploads. Files
+consume PostgreSQL quota. Verification files are separated from public images.
+Do not switch storage backends without moving existing uploads. The database
+role needs CREATE and USAGE on its own schema with that schema as search_path.
+Set BREVO_API_KEY and DEFAULT_FROM_EMAIL on Render to enable transactional mail.

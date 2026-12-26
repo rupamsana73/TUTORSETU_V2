@@ -142,3 +142,9 @@ class PlatformSetting(models.Model):
             return cls.objects.get(key=key).value
         except cls.DoesNotExist:
             return default
+
+
+class StoredUpload(models.Model):
+    """Small demo uploads stored in the application's private database schema."""
+    key = models.CharField(max_length=255, primary_key=True)
+    data = models.BinaryField()

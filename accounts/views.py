@@ -19,7 +19,7 @@ from .forms import (
     LoginForm, ParentRegistrationForm, StudentRegistrationForm, TutorRegistrationForm,
 )
 from .models import User, UserRole
-from .services import create_profile_for_user, send_verification_email
+from .services import EmailAlreadyRegistered, mail_available, register_account, send_verification_email
 
 logger = logging.getLogger("tutorsetu")
 
@@ -83,8 +83,11 @@ def register(request, role):
     if request.method == "POST":
         form = form_class(request.POST)
         if form.is_valid():
-            user = form.save()
-            create_profile_for_user(user, form.cleaned_data)
+            try:
+                user = register_account(form.save, form.cleaned_data)
+            except EmailAlreadyRegistered:
+                form.add_error("email", "Unable to register with this email address.")
+                return render(request, template, {"form": form})
             audit(request, "REGISTER", target=user.email, user=user)
             email_sent = send_verification_email(request, user)
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
@@ -152,11 +155,23 @@ class RateLimitedPasswordResetView(PasswordResetView):
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
+        if not mail_available():
+            form.add_error(None, "Email delivery is temporarily unavailable. Please try again later.")
+            return self.form_invalid(form)
         # Response never reveals whether the email exists.
         messages.success(
             self.request,
-            "If an account exists for that email, reset instructions have been sent.",
+            "If your account is eligible, check your inbox for instructions.",
         )
+        from django.conf import settings
+        from urllib.parse import urlsplit
+        if settings.PUBLIC_ORIGIN:
+            form.save(
+                domain_override=urlsplit(settings.PUBLIC_ORIGIN).netloc, use_https=True,
+                email_template_name=self.email_template_name,
+                subject_template_name=self.subject_template_name, request=self.request,
+            )
+            return redirect(self.success_url)
         return super().form_valid(form)
 
 

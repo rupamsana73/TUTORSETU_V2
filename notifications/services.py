@@ -18,16 +18,17 @@ def notify(recipient, notification_type, title, body="", url="", send_email=Fals
             body=body,
             url=url,
         )
-        if send_email and recipient.email:
+        from accounts.services import mail_available
+        if send_email and recipient.email and mail_available():
             try:
-                send_mail(
+                sent = send_mail(
                     subject=f"TutorSetu: {title}",
                     message=body or title,
                     from_email=None,
                     recipient_list=[recipient.email],
                     fail_silently=True,
                 )
-                notification.email_sent = True
+                notification.email_sent = sent == 1
                 notification.save(update_fields=["email_sent"])
             except Exception:  # noqa: BLE001
                 logger.exception("Notification email failed for user %s", recipient.pk)

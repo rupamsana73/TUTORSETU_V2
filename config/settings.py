@@ -205,6 +205,8 @@ EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
     "django.core.mail.backends.console.EmailBackend" if DEBUG else "django.core.mail.backends.smtp.EmailBackend",
 )
+PUBLIC_ORIGIN = env("PUBLIC_ORIGIN").strip().rstrip("/")
+EMAIL_TIMEOUT = 10
 EMAIL_HOST = env("EMAIL_HOST")
 EMAIL_PORT = int(env("EMAIL_PORT", "587") or 587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER")
@@ -349,7 +351,7 @@ if env_bool("SUPABASE_STORAGE_ENABLED"):
 
 if env("BREVO_API_KEY"):
     EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
-    ANYMAIL = {"BREVO_API_KEY": env("BREVO_API_KEY")}
+    ANYMAIL = {"BREVO_API_KEY": env("BREVO_API_KEY").strip(), "REQUESTS_TIMEOUT": 10}
 
 DATABASE_MEDIA_ENABLED = env_bool("DATABASE_MEDIA_ENABLED")
 if DATABASE_MEDIA_ENABLED:

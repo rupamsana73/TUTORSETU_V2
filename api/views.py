@@ -107,20 +107,17 @@ class RegisterAPIView(APIView):
         serializer = s.RegisterSerializer(data=request.data)
         if not serializer.is_valid():
             return fail("Registration failed.", serializer.errors)
-        user = serializer.save()
-        from accounts.services import create_profile_for_user, send_verification_email
-
-        create_profile_for_user(user, {})
+        from accounts.services import EmailAlreadyRegistered, register_account, send_verification_email
+        try:
+            user = register_account(serializer.save, serializer.validated_data)
+        except EmailAlreadyRegistered:
+            return fail("Registration failed.", {"email": ["Unable to register with this email address."]})
         audit(request, "API_REGISTER", target=user.email, user=user)
-        if not send_verification_email(request, user):
-            return fail(
-                "Registration created, but the verification email could not be sent. Please contact support or request a fresh verification email after logging in.",
-                errors={"email": ["Verification email delivery failed."]},
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
-        return ok({"id": user.pk, "email": user.email, "role": user.role},
-                  "Registration successful. Please check your email to verify your account.",
-                  status.HTTP_201_CREATED)
+        sent = send_verification_email(request, user)
+        message = ("Registration successful. Please check your email to verify your account."
+                   if sent else "Account created. Sign in and request a new verification link later.")
+        return ok({"id": user.pk, "email": user.email, "role": user.role,
+                   "verification_sent": sent}, message, status.HTTP_201_CREATED)
 
 
 class LoginAPIView(APIView):

@@ -55,3 +55,16 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
     }, {threshold: 0.08});
     document.querySelectorAll("[data-rise]").forEach(section => observer.observe(section));
 }
+
+// Prevent a second click while the browser submits a registration.
+if (location.pathname.startsWith("/register/")) {
+    const form = document.querySelector("main form[method=post]");
+    const submit = form?.querySelector("button[type=submit]");
+    if (submit) {
+        form.addEventListener("submit", event => {
+            if (submit.disabled) event.preventDefault();
+            else submit.disabled = true;
+        });
+        window.addEventListener("pageshow", () => { submit.disabled = false; });
+    }
+}

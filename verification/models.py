@@ -51,6 +51,7 @@ class TutorVerification(TimeStampedModel):
         max_length=10, choices=VerificationStatus.choices,
         default=VerificationStatus.PENDING, db_index=True,
     )
+    files_checked_at = models.DateTimeField(null=True, editable=False)
     rejection_reason = models.TextField(blank=True)
     admin_notes = models.TextField(blank=True)
     reviewed_by = models.ForeignKey(

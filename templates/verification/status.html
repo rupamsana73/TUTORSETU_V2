@@ -14,6 +14,20 @@
             <div class="alert alert-danger small mt-3 mb-0"><strong>Reviewer note:</strong> {{ latest.rejection_reason }}</div>
         {% endif %}
     </div>
+    {% if not tutor.is_verified %}
+    <section class="ts-card p-4 mb-3">
+        <h2 class="h5 fw-bold">Automatic profile check</h2>
+        <p class="small">Your profile is checked again whenever you change it. Identity and qualifications need a separate review.</p>
+        {% for label, passed, step in tutor.profile_checks %}
+        <div class="d-flex justify-content-between border-top py-2 gap-2">
+            {{ label }}
+            {% if passed %}<span class="text-success">Passed</span>{% else %}<a href="{% url 'tutors:onboarding' step=step %}">Complete</a>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="border-top py-2">Document files · {% if latest.files_checked_at and not latest.reviewed_at %}Passed{% else %}Submission needed{% endif %}</div>
+        {% if tutor.auto_checked %}<strong class="text-success">Profile checks passed automatically</strong>{% endif %}
+    </section>
+    {% endif %}
     {% if latest %}
         <div class="ts-card p-4 mb-3">
             <h2 class="h6 fw-bold">Latest submission ({{ latest.created_at|date:"d M Y" }})</h2>
@@ -22,7 +36,9 @@
             </ul>
         </div>
     {% endif %}
-    {% if tutor.verification_status != 'VERIFIED' %}
+    {% if latest and latest.status == 'PENDING' and not latest.reviewed_at %}
+        <p role="status">Your submission is in review. You can still complete your profile.</p>
+    {% elif tutor.verification_status != 'VERIFIED' and tutor.verification_status != 'SUSPENDED' %}
         <a class="btn btn-ts-primary" href="{% url 'verification:submit' %}">{% if latest %}Resubmit Documents{% else %}Submit Documents{% endif %}</a>
     {% endif %}
 </div>

@@ -10,7 +10,7 @@ def home(request):
     featured = (
         TutorProfile.objects.public()
         .select_related("user", "city")
-        .prefetch_related("subjects")
+        .prefetch_related("verifications", "subjects", "classes")
         .order_by("-verification_status", "-average_rating")[:6]
     )
     context = {
@@ -47,7 +47,7 @@ def become_a_tutor(request):
 
 
 def subjects(request):
-    categories = SubjectCategory.objects.prefetch_related("subjects")
+    categories = SubjectCategory.objects.filter(is_deleted=False).prefetch_related("subjects")
     return render(request, "core/subjects.html", {
         "categories": categories,
         "meta_title": "Subjects | TutorSetu",
@@ -57,10 +57,10 @@ def subjects(request):
 
 def subject_detail(request, slug):
     subject = get_object_or_404(
-        Subject.objects.prefetch_related("tutors__user", "tutors__city"),
+        Subject.objects,
         slug=slug, is_active=True, is_deleted=False,
     )
-    tutors = subject.tutors.public().distinct()[:24]
+    tutors = subject.tutors.public().select_related("user","city").prefetch_related("subjects","classes","verifications").distinct()[:24]
     return render(request, "core/subject_detail.html", {
         "subject": subject, "tutors": tutors,
         "meta_title": f"{subject.name} Tutors in Kolkata & Howrah | TutorSetu",
@@ -82,7 +82,7 @@ def location_detail(request, slug):
     tutors = (
         TutorProfile.objects.public().filter(city=location)
         | TutorProfile.objects.public().filter(teaching_areas__location=location)
-    ).distinct().select_related("user", "city")[:24]
+    ).distinct().select_related("user", "city").prefetch_related("subjects","classes","verifications")[:24]
     return render(request, "core/location_detail.html", {
         "location": location, "tutors": tutors,
         "meta_title": f"Tutors in {location.area}, {location.city} | TutorSetu",

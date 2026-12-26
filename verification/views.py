@@ -1,6 +1,8 @@
 """Tutor-side verification submission (admin queue lives in core.manage)."""
 from django.contrib import messages
 from django.db import transaction
+from django.utils import timezone
+from tutors.models import TutorProfile
 from django.shortcuts import redirect, render
 from django_ratelimit.decorators import ratelimit
 
@@ -28,14 +30,20 @@ def verification_status_view(request):
 @tutor_required
 def submit_verification(request):
     tutor = request.user.tutor_profile
-    if tutor.verification_status == VerificationStatus.VERIFIED:
-        messages.info(request, "Your profile is already verified.")
+    if tutor.verification_status in (VerificationStatus.VERIFIED, VerificationStatus.SUSPENDED) or tutor.is_deleted:
+        messages.info(request, "This profile cannot submit another application.")
         return redirect("verification:status")
     if request.method == "POST":
         form = VerificationUploadForm(request.POST, request.FILES)
         if form.is_valid():
             with transaction.atomic():
-                verification = TutorVerification.objects.create(tutor=tutor)
+                tutor = TutorProfile.objects.select_for_update().get(pk=tutor.pk)
+                latest = tutor.verifications.first()
+                if (tutor.is_deleted or tutor.verification_status in (VerificationStatus.VERIFIED, VerificationStatus.SUSPENDED)
+                        or (latest and latest.status == VerificationStatus.PENDING and not latest.reviewed_at)):
+                    messages.info(request, "Check your current verification status before submitting again.")
+                    return redirect("verification:status")
+                verification = TutorVerification.objects.create(tutor=tutor, files_checked_at=timezone.now())
                 mapping = (
                     (DocumentType.ID_DOCUMENT, "id_document"),
                     (DocumentType.QUALIFICATION, "qualification_certificate"),
@@ -51,7 +59,7 @@ def submit_verification(request):
                 tutor.verification_status = VerificationStatus.PENDING
                 tutor.save(update_fields=["verification_status", "updated_at"])
             audit(request, "VERIFICATION_SUBMITTED", target=f"verification:{verification.pk}")
-            messages.success(request, "Your documents have been submitted for review.")
+            messages.success(request, "File checks passed. Your credentials are queued for review.")
             return redirect("verification:status")
     else:
         form = VerificationUploadForm()

@@ -149,6 +149,29 @@ class TutorProfile(TimeStampedModel):
         return self.verification_status == VerificationStatus.VERIFIED
 
     @property
+    def profile_checks(self):
+        return [
+            ("Name and introduction", bool(self.user.full_name.strip() and self.about.strip()), 1),
+            ("Qualification and institution", bool(self.highest_qualification.strip() and
+                                                   (self.institution.strip() or self.university.strip())), 2),
+            ("Subject and class", self.subjects.exists() and self.classes.exists(), 3),
+            ("Teaching location or online only", bool(self.city_id or self.teaching_mode == TeachingMode.ONLINE), 4),
+            ("Hourly or monthly rate", bool(self.hourly_fee or self.monthly_fee), 5),
+        ]
+
+    @property
+    def auto_checked(self):
+        if self.verification_status != VerificationStatus.PENDING or self.is_deleted:
+            return False
+        if not self.user.is_active or self.user.is_account_blocked:
+            return False
+        if not all(passed for _, passed, _ in self.profile_checks):
+            return False
+        latest = next(iter(self.verifications.all()), None)
+        return bool(latest and latest.files_checked_at and not latest.reviewed_at
+                    and not latest.is_deleted and latest.status == VerificationStatus.PENDING)
+
+    @property
     def display_location(self):
         """Approximate public location only — never a full address."""
         if self.city_id:

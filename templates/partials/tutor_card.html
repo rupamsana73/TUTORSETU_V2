@@ -10,7 +10,7 @@
         <div class="flex-grow-1 min-width-0">
             {% if tutor.is_verified %}
                 <span class="verified-badge"><i class="bi bi-patch-check-fill"></i> Verified Tutor</span>
-            {% endif %}
+            {% elif tutor.auto_checked %}<span class="badge text-bg-light border" title="Profile fields and file formats checked automatically. Credentials pending review.">Profile checked · ID pending</span>{% endif %}
             <h3 class="h6 fw-bold mb-1 text-truncate">{{ tutor.user.full_name }}</h3>
             <div class="small text-muted-ts text-truncate">
                 {% for subject in tutor.subjects.all|slice:":3" %}{{ subject.name }}{% if not forloop.last %}, {% endif %}{% empty %}Tutor{% endfor %}

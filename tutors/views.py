@@ -38,7 +38,7 @@ def tutor_list(request):
     qs = (
         TutorProfile.objects.public()
         .select_related("user", "city")
-        .prefetch_related("subjects", "classes", "boards", "badges")
+        .prefetch_related("verifications", "subjects", "classes", "boards", "badges")
     )
 
     prefs_kwargs = {}

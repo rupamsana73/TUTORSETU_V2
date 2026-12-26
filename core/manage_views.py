@@ -65,7 +65,7 @@ def dashboard(request):
         "parents": User.objects.filter(role=UserRole.PARENT).count(),
         "tutors": User.objects.filter(role=UserRole.TUTOR).count(),
         "verified_tutors": TutorProfile.objects.filter(verification_status=VerificationStatus.VERIFIED).count(),
-        "pending_verification": TutorProfile.objects.filter(verification_status=VerificationStatus.PENDING).count(),
+        "pending_verification": TutorVerification.objects.filter(status=VerificationStatus.PENDING, reviewed_at=None, is_deleted=False).count(),
         "active_enquiries": Enquiry.objects.filter(status__in=("PENDING", "CONTACTED", "ACCEPTED")).count(),
         "tutor_requests": TutorRequest.objects.count(),
         "reviews": Review.objects.count(),
@@ -209,6 +209,8 @@ def verification_queue(request):
     qs = TutorVerification.objects.select_related("tutor__user", "reviewed_by")
     if status in dict(VerificationStatus.choices):
         qs = qs.filter(status=status)
+    if status == "PENDING":
+        qs = qs.filter(reviewed_at=None, is_deleted=False)
     paginator = Paginator(qs, 15)
     return render(request, "manage/verifications.html", {
         "verifications": paginator.get_page(request.GET.get("page")),
@@ -229,13 +231,25 @@ def verification_detail(request, verification_id):
 
 @require_POST
 @admin_required
+@transaction.atomic
 def verification_decide(request, verification_id):
     verification = get_object_or_404(TutorVerification, pk=verification_id)
     action = request.POST.get("action")
     reason = (request.POST.get("reason") or "").strip()
-    tutor = verification.tutor
+    tutor = TutorProfile.objects.select_for_update().get(pk=verification.tutor_id)
+    verification.refresh_from_db()
+    if (verification != tutor.verifications.first() or verification.reviewed_at
+            or verification.status != VerificationStatus.PENDING or verification.is_deleted
+            or tutor.is_deleted or tutor.verification_status != VerificationStatus.PENDING
+            or not tutor.user.is_active or tutor.user.is_account_blocked):
+        messages.error(request, "This submission is no longer open for review.")
+        return redirect("manage:verifications")
 
     if action == "approve":
+        supplied = set(verification.documents.filter(is_deleted=False).values_list("document_type", flat=True))
+        if not {"ID_DOCUMENT", "QUALIFICATION"}.issubset(supplied):
+            messages.error(request, "Both identity and qualification documents are required.")
+            return redirect("manage:verifications")
         with transaction.atomic():
             verification.status = VerificationStatus.VERIFIED
             verification.reviewed_by = request.user

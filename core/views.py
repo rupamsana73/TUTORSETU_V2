@@ -8,15 +8,15 @@ from tutors.models import TeachingMode, TutorProfile, VerificationStatus
 
 def home(request):
     featured = (
-        TutorProfile.objects.filter(is_published=True, is_deleted=False)
+        TutorProfile.objects.public()
         .select_related("user", "city")
         .prefetch_related("subjects")
         .order_by("-verification_status", "-average_rating")[:6]
     )
     context = {
         "featured_tutors": featured,
-        "popular_subjects": Subject.objects.filter(is_active=True, is_deleted=False)[:10],
-        "popular_locations": Location.objects.filter(is_active=True, is_deleted=False)[:8],
+        "popular_subjects": Subject.objects.filter(is_active=True, is_deleted=False),
+        "popular_locations": Location.objects.filter(is_active=True, is_deleted=False),
         "subject_categories": SubjectCategory.objects.all()[:8],
         "teaching_modes": TeachingMode.choices,
         "meta_title": "TutorSetu — Find the Right Tutor. Learn the Right Way.",
@@ -60,7 +60,7 @@ def subject_detail(request, slug):
         Subject.objects.prefetch_related("tutors__user", "tutors__city"),
         slug=slug, is_active=True, is_deleted=False,
     )
-    tutors = subject.tutors.filter(is_published=True, is_deleted=False).distinct()[:24]
+    tutors = subject.tutors.public().distinct()[:24]
     return render(request, "core/subject_detail.html", {
         "subject": subject, "tutors": tutors,
         "meta_title": f"{subject.name} Tutors in Kolkata & Howrah | TutorSetu",
@@ -80,11 +80,8 @@ def locations(request):
 def location_detail(request, slug):
     location = get_object_or_404(Location, slug=slug, is_active=True, is_deleted=False)
     tutors = (
-        TutorProfile.objects.filter(
-            is_published=True, is_deleted=False
-        ).filter(city=location) | TutorProfile.objects.filter(
-            is_published=True, is_deleted=False, teaching_areas__location=location
-        )
+        TutorProfile.objects.public().filter(city=location)
+        | TutorProfile.objects.public().filter(teaching_areas__location=location)
     ).distinct().select_related("user", "city")[:24]
     return render(request, "core/location_detail.html", {
         "location": location, "tutors": tutors,

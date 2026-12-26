@@ -129,3 +129,22 @@ class TutorAreaTests(TutorBase):
         response = self.client.post(reverse("tutors:delete_slot", args=[slot.pk]))
         self.assertEqual(response.status_code, 404)
         self.assertTrue(TutorAvailability.objects.filter(pk=slot.pk).exists())
+
+
+class PublicSearchTests(TutorBase):
+    def test_price_ceiling_and_form_state(self):
+        page = self.client.get("/tutors/", {"subject": self.maths.pk, "budget": 299})
+        self.assertEqual(list(page.context["tutors"]), [])
+        self.assertContains(page, f'value="{self.maths.pk}" selected')
+        self.assertContains(self.client.get("/tutors/", {"budget": 300}), "Match Tutor")
+
+    def test_blocked_and_rejected_profiles_hidden(self):
+        self.tutor_user.is_active = False
+        self.tutor_user.save()
+        self.assertFalse(TutorProfile.objects.public().exists())
+        self.tutor_user.is_active = True
+        self.tutor_user.save()
+        self.tutor.verification_status = VerificationStatus.REJECTED
+        self.tutor.save()
+        self.assertNotContains(self.client.get("/"), "Match Tutor")
+        self.assertNotContains(self.client.get("/tutors/"), "Match Tutor")

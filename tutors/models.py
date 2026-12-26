@@ -31,8 +31,19 @@ class Weekday(models.IntegerChoices):
     SUNDAY = 6, "Sunday"
 
 
+class TutorQuerySet(models.QuerySet):
+    def public(self):
+        return self.filter(
+            is_published=True, is_deleted=False, user__is_active=True,
+            user__status="ACTIVE", user__role="TUTOR",
+            verification_status__in=[VerificationStatus.PENDING, VerificationStatus.VERIFIED],
+        )
+
+
 class TutorProfile(TimeStampedModel):
     """Public-facing tutor profile. One per tutor account."""
+
+    objects = TutorQuerySet.as_manager()
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tutor_profile"

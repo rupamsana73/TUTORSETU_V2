@@ -17,7 +17,7 @@ from .services import can_review, create_review
 @ratelimit(key="user", rate=RATE_LIMITS["review"], method="POST", block=True)
 @student_or_parent_required
 def create(request, tutor_slug):
-    tutor = get_object_or_404(TutorProfile, slug=tutor_slug, is_published=True)
+    tutor = get_object_or_404(TutorProfile.objects.public(), slug=tutor_slug)
     allowed, reason = can_review(request.user, tutor)
     if not allowed:
         messages.error(request, reason)

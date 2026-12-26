@@ -71,10 +71,7 @@ class TutorMatchingService:
 
     def base_queryset(self):
         return (
-            TutorProfile.objects.filter(
-                is_published=True, is_deleted=False,
-                verification_status__in=(VerificationStatus.PENDING, VerificationStatus.VERIFIED),
-            )
+            TutorProfile.objects.public()
             .select_related("user", "city")
             .prefetch_related("subjects", "classes", "boards", "availability")
             .distinct()

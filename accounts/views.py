@@ -110,8 +110,10 @@ def resend_verification(request):
     if request.user.email_verified:
         messages.info(request, "Your email is already verified.")
     else:
-        send_verification_email(request, request.user)
-        messages.success(request, "Verification email sent. Please check your inbox.")
+        if send_verification_email(request, request.user):
+            messages.success(request, "Verification email sent. Please check your inbox.")
+        else:
+            messages.error(request, "We couldn't send your email. Please try again later.")
     return redirect(request.user.dashboard_url_name())
 
 

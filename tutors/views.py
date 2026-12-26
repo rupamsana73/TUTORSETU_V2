@@ -36,7 +36,7 @@ ONBOARDING_STEPS = {
 def tutor_list(request):
     form = TutorSearchForm(request.GET or None)
     qs = (
-        TutorProfile.objects.filter(is_published=True, is_deleted=False)
+        TutorProfile.objects.public()
         .select_related("user", "city")
         .prefetch_related("subjects", "classes", "boards", "badges")
     )
@@ -81,6 +81,7 @@ def tutor_list(request):
             qs = qs.filter(availability__weekday=cd["weekday"])
             prefs_kwargs["weekday"] = cd["weekday"]
         if cd.get("budget") is not None:
+            qs = qs.filter(hourly_fee__lte=cd["budget"])
             prefs_kwargs["budget"] = float(cd["budget"])
 
         sort = cd.get("sort") or "relevance"
@@ -97,6 +98,8 @@ def tutor_list(request):
         else:
             qs = qs.order_by("-verification_status", "-average_rating")
 
+    if not qs.ordered:
+        qs = qs.order_by("-verification_status", "-average_rating", "pk")
     qs = qs.distinct()
 
     # Smart matching scores (kept out of the view logic proper)
@@ -142,7 +145,7 @@ def tutor_detail(request, slug):
         ),
         slug=slug, is_deleted=False,
     )
-    public = tutor.is_published
+    public = TutorProfile.objects.public().filter(pk=tutor.pk).exists()
     if not public:
         # Only the owner and admins can view an unpublished profile.
         if not (request.user.is_authenticated and (
@@ -181,7 +184,7 @@ def tutor_detail(request, slug):
 # Tutor area (Phase 3)
 # ---------------------------------------------------------------------------
 def _get_own_profile(request):
-    return get_object_or_404(TutorProfile, user=request.user)
+    return get_object_or_404(TutorProfile.objects.public(), user=request.user)
 
 
 @tutor_required

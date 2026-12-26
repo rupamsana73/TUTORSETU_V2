@@ -233,7 +233,7 @@ class ReviewCreateSerializer(serializers.Serializer):
     def validate(self, attrs):
         request = self.context["request"]
         try:
-            tutor = TutorProfile.objects.get(slug=attrs["tutor_slug"], is_published=True)
+            tutor = TutorProfile.objects.public().get(slug=attrs["tutor_slug"])
         except TutorProfile.DoesNotExist:
             raise serializers.ValidationError({"tutor_slug": "Tutor not found."})
         allowed, reason = can_review(request.user, tutor)

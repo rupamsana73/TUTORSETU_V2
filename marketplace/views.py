@@ -29,7 +29,7 @@ from .models import (
 @student_or_parent_required
 def send_enquiry(request, tutor_slug):
     tutor = get_object_or_404(
-        TutorProfile.objects.select_related("user"), slug=tutor_slug, is_published=True
+        TutorProfile.objects.public().select_related("user"), slug=tutor_slug
     )
     if request.user == tutor.user:
         messages.error(request, "You cannot enquire about yourself.")
@@ -296,7 +296,7 @@ def respond_application(request, application_id):
 @require_POST
 @student_or_parent_required
 def toggle_save_tutor(request, tutor_id):
-    tutor = get_object_or_404(TutorProfile, pk=tutor_id, is_published=True)
+    tutor = get_object_or_404(TutorProfile.objects.public(), pk=tutor_id)
     existing = SavedTutor.objects.filter(user=request.user, tutor=tutor).first()
     if existing:
         existing.delete(hard=True)
@@ -320,8 +320,8 @@ def toggle_save_tutor(request, tutor_id):
 @require_POST
 @student_or_parent_required
 def request_demo(request, tutor_slug):
-    tutor = get_object_or_404(TutorProfile.objects.select_related("user"),
-                              slug=tutor_slug, is_published=True)
+    tutor = get_object_or_404(TutorProfile.objects.public().select_related("user"),
+                              slug=tutor_slug)
     if request.user == tutor.user:
         messages.error(request, "You cannot request a demo from yourself.")
         return redirect("tutors:detail", slug=tutor_slug)

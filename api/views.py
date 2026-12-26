@@ -196,7 +196,7 @@ class TutorViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return (
-            TutorProfile.objects.filter(is_published=True, is_deleted=False)
+            TutorProfile.objects.public()
             .select_related("user", "city")
             .prefetch_related("subjects", "classes", "boards", "availability", "badges")
             .distinct()
@@ -248,7 +248,7 @@ class EnquiryViewSet(viewsets.ModelViewSet):
             return fail("Unable to send enquiry.", serializer.errors)
         data = serializer.validated_data
         try:
-            tutor = TutorProfile.objects.get(slug=data["tutor_slug"], is_published=True)
+            tutor = TutorProfile.objects.public().get(slug=data["tutor_slug"])
         except TutorProfile.DoesNotExist:
             return fail("Tutor not found.", status_code=status.HTTP_404_NOT_FOUND)
         if tutor.user_id == request.user.pk:
@@ -319,7 +319,7 @@ class SavedTutorViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         tutor_id = request.data.get("tutor")
         try:
-            tutor = TutorProfile.objects.get(pk=tutor_id, is_published=True)
+            tutor = TutorProfile.objects.public().get(pk=tutor_id)
         except (TutorProfile.DoesNotExist, ValueError, TypeError):
             return fail("Tutor not found.", status_code=status.HTTP_404_NOT_FOUND)
         if SavedTutor.objects.filter(user=request.user, tutor=tutor).exists():

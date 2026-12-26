@@ -5,6 +5,8 @@
     <div class="row g-4">
         <div class="col-lg-3">
             <form method="get" class="ts-card p-3" id="filter-form">
+                {% if form.errors %}<div class="alert alert-danger small" role="alert">{{ form.errors }}</div>{% endif %}
+                {% if form.budget.value %}<label for="hourly-limit" class="form-label">Max hourly fee (₹)</label><input id="hourly-limit" name="budget" type="number" min="0" class="form-control mb-2" value="{{ form.budget.value }}">{% endif %}
                 <h2 class="h6 fw-bold mb-3"><i class="bi bi-funnel"></i> Filters</h2>
                 <div class="mb-2">
                     <label class="form-label">Keyword</label>
@@ -14,28 +16,28 @@
                     <label class="form-label">Subject</label>
                     <select name="subject" class="form-select form-select-sm">
                         <option value="">Any</option>
-                        {% for s in search_meta.subjects %}<option value="{{ s.id }}" {% if form.subject.value == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+                        {% for s in search_meta.subjects %}<option value="{{ s.id }}" {% if form.subject.value == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="mb-2">
                     <label class="form-label">Class</label>
                     <select name="class_level" class="form-select form-select-sm">
                         <option value="">Any</option>
-                        {% for c in search_meta.classes %}<option value="{{ c.id }}" {% if form.class_level.value == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                        {% for c in search_meta.classes %}<option value="{{ c.id }}" {% if form.class_level.value == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="mb-2">
                     <label class="form-label">Board</label>
                     <select name="board" class="form-select form-select-sm">
                         <option value="">Any</option>
-                        {% for b in search_meta.boards %}<option value="{{ b.id }}" {% if form.board.value == b.id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+                        {% for b in search_meta.boards %}<option value="{{ b.id }}" {% if form.board.value == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="mb-2">
                     <label class="form-label">Location</label>
                     <select name="location" class="form-select form-select-sm">
                         <option value="">Any</option>
-                        {% for l in search_meta.locations %}<option value="{{ l.id }}" {% if form.location.value == l.id %}selected{% endif %}>{{ l.area }}, {{ l.city }}</option>{% endfor %}
+                        {% for l in search_meta.locations %}<option value="{{ l.id }}" {% if form.location.value == l.id|stringformat:"s" %}selected{% endif %}>{{ l.area }}, {{ l.city }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="mb-2">
@@ -65,8 +67,8 @@
                     <label class="form-label">Min rating</label>
                     <select name="min_rating" class="form-select form-select-sm">
                         <option value="">Any</option>
-                        <option value="4" {% if form.min_rating.value == 4 %}selected{% endif %}>4★ &amp; up</option>
-                        <option value="3" {% if form.min_rating.value == 3 %}selected{% endif %}>3★ &amp; up</option>
+                        <option value="4" {% if form.min_rating.value == "4" %}selected{% endif %}>4★ &amp; up</option>
+                        <option value="3" {% if form.min_rating.value == "3" %}selected{% endif %}>3★ &amp; up</option>
                     </select>
                 </div>
                 <div class="form-check mb-2">
@@ -108,11 +110,11 @@
                 <nav class="mt-4" aria-label="Pagination">
                     <ul class="pagination pagination-sm justify-content-center">
                         {% if tutors.has_previous %}
-                            <li class="page-item"><a class="page-link" href="?page={{ tutors.previous_page_number }}">Previous</a></li>
+                            <li class="page-item"><a class="page-link" href="{% querystring page=tutors.previous_page_number %}">Previous</a></li>
                         {% endif %}
                         <li class="page-item active"><span class="page-link">{{ tutors.number }} / {{ tutors.paginator.num_pages }}</span></li>
                         {% if tutors.has_next %}
-                            <li class="page-item"><a class="page-link" href="?page={{ tutors.next_page_number }}">Next</a></li>
+                            <li class="page-item"><a class="page-link" href="{% querystring page=tutors.next_page_number %}">Next</a></li>
                         {% endif %}
                     </ul>
                 </nav>

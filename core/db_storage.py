@@ -2,7 +2,7 @@ from pathlib import PurePosixPath
 from uuid import uuid4
 
 from django.core.files.base import ContentFile
-from django.core.files.storage import Storage
+from django.core.files.storage import Storage, default_storage
 from django.http import Http404, HttpResponse
 from django.urls import reverse
 from django.utils.deconstruct import deconstructible
@@ -50,7 +50,7 @@ def stored_image(request, name):
     if not mime:
         raise Http404
     try:
-        image = DatabaseStorage().open(name)
+        image = default_storage.open(name)
     except FileNotFoundError as exc:
         raise Http404 from exc
     return HttpResponse(image.read(), content_type=mime)

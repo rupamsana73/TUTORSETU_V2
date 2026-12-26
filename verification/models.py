@@ -10,7 +10,10 @@ from tutors.models import TutorProfile, VerificationStatus
 
 if settings.DATABASE_MEDIA_ENABLED:
     from django.utils.deconstruct import deconstructible
-    from core.db_storage import DatabaseStorage
+    if settings.TUTOR_FILES_URL:
+        from core.object_storage import ObjectStorage as DatabaseStorage
+    else:
+        from core.db_storage import DatabaseStorage
 
     @deconstructible
     class PrivateMediaStorage(DatabaseStorage):

@@ -358,3 +358,14 @@ if DATABASE_MEDIA_ENABLED:
     if env_bool("SUPABASE_STORAGE_ENABLED"):
         raise ImproperlyConfigured("Choose either database or S3 storage")
     STORAGES["default"] = {"BACKEND": "core.db_storage.DatabaseStorage"}
+
+TUTOR_FILES_URL = env("TUTOR_FILES_URL").strip()
+TUTOR_FILES_KEY = env("TUTOR_FILES_KEY").strip()
+if TUTOR_FILES_URL or TUTOR_FILES_KEY:
+    from urllib.parse import urlsplit
+    endpoint = urlsplit(TUTOR_FILES_URL)
+    if (not TUTOR_FILES_KEY or endpoint.scheme != "https" or
+            not (endpoint.hostname or "").endswith(".supabase.co") or
+            endpoint.path != "/functions/v1/tutor-files" or not DATABASE_MEDIA_ENABLED):
+        raise ImproperlyConfigured("Invalid private file service configuration.")
+    STORAGES["default"] = {"BACKEND": "core.object_storage.ObjectStorage"}

@@ -155,7 +155,12 @@ class RateLimitedPasswordResetView(PasswordResetView):
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
-        if not mail_available():
+        from django.conf import settings
+        from .relay import provider_ready
+
+        if not mail_available() or (
+            settings.EMAIL_BACKEND == "accounts.relay.EmailBackend" and not provider_ready()
+        ):
             form.add_error(None, "Email delivery is temporarily unavailable. Please try again later.")
             return self.form_invalid(form)
         # Response never reveals whether the email exists.
@@ -163,7 +168,6 @@ class RateLimitedPasswordResetView(PasswordResetView):
             self.request,
             "If your account is eligible, check your inbox for instructions.",
         )
-        from django.conf import settings
         from urllib.parse import urlsplit
         if settings.PUBLIC_ORIGIN:
             form.save(

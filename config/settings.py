@@ -369,3 +369,7 @@ if TUTOR_FILES_URL or TUTOR_FILES_KEY:
             endpoint.path != "/functions/v1/tutor-files" or not DATABASE_MEDIA_ENABLED):
         raise ImproperlyConfigured("Invalid private file service configuration.")
     STORAGES["default"] = {"BACKEND": "core.object_storage.ObjectStorage"}
+
+TUTORSETU_RELAY_TOKEN = env("TUTORSETU_RELAY_TOKEN").strip()
+if TUTORSETU_RELAY_TOKEN and not env("BREVO_API_KEY"):
+    EMAIL_BACKEND = "accounts.relay.EmailBackend"

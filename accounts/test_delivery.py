@@ -64,3 +64,35 @@ class RegistrationRecoveryTests(BaseAccountsTest):
         user.refresh_from_db()
         self.assertTrue(user.check_password(new))
         self.assertContains(self.client.get(path), "invalid or has expired")
+
+
+@override_settings(EMAIL_BACKEND="accounts.relay.EmailBackend",
+                   PUBLIC_ORIGIN="https://tutorsetu-v2.vercel.app",
+                   TUTORSETU_RELAY_TOKEN="fake")
+class RelayTests(BaseAccountsTest):
+    @patch("accounts.relay.requests.post")
+    def test_account_links(self, post):
+        from .services import send_verification_email
+        post.return_value.status_code = 204
+        user = self.make_user("test@example.org", "STUDENT")
+        self.assertTrue(send_verification_email(None, user))
+        self.client.post("/forgot-password/", {"email": user.email})
+        self.assertEqual(post.call_count, 3)
+        self.assertEqual(post.call_args_list[1].kwargs["json"], {"kind": "health"})
+        for call, kind in zip(post.call_args_list[::2], ["verify", "reset"]):
+            self.assertEqual(call.kwargs["json"]["kind"], kind)
+            self.assertEqual(set(call.kwargs["json"]), {"kind", "path", "to"})
+            self.assertFalse(call.kwargs["allow_redirects"])
+
+    @patch("accounts.relay.requests.post")
+    def test_reject_foreign_links_and_provider_failure(self, post):
+        from .services import send_verification_email
+        self.assertEqual(mail.send_mail("Verify your TutorSetu email", "https://example.org/",
+                                        None, ["test@example.org"], fail_silently=True), 0)
+        post.assert_not_called()
+        post.return_value.status_code = 502
+        user = self.make_user("test@example.org", "STUDENT")
+        self.assertFalse(send_verification_email(None, user))
+        for address in (user.email, "unknown@example.org"):
+            self.assertContains(self.client.post("/forgot-password/", {"email": address}),
+                                "temporarily unavailable")

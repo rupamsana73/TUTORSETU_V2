@@ -209,8 +209,16 @@ payment models are intentionally not active in the MVP.
 The original service uses the TUTORSETU_V2.wsgi alias with
 `GUNICORN_CMD_ARGS=--config gunicorn_render.py --workers 1 --threads 3 --timeout 90`.
 This runs static collection and migrations before serving. It uses
-`DATABASE_MEDIA_ENABLED=True` instead of S3 for small demo uploads. Files
-consume PostgreSQL quota. Verification files are separated from public images.
-Do not switch storage backends without moving existing uploads. The database
-role needs CREATE and USAGE on its own schema with that schema as search_path.
-Set BREVO_API_KEY and DEFAULT_FROM_EMAIL on Render to enable transactional mail.
+`DATABASE_MEDIA_ENABLED=True` to read legacy database uploads. New files go to
+the private tutorsetu-uploads bucket when TUTOR_FILES_URL and TUTOR_FILES_KEY
+are configured. Deploy supabase/functions/tutor-files with the SHA-256 hex
+digest of the random 64-character hex key substituted for __TOKEN_DIGEST__.
+The function authenticates the custom key itself. Never commit the key.
+Keep the bucket private and retain the old database rows for legacy reads.
+
+Set PUBLIC_ORIGIN to https://tutorsetu-v2.vercel.app. The production portfolio
+function /api/tutorsetu-mail and Render share a sensitive TUTORSETU_RELAY_TOKEN.
+The Brevo key stays on Vercel. Reset requests check provider access before
+looking up accounts. A direct BREVO_API_KEY plus DEFAULT_FROM_EMAIL on Render
+takes precedence if configured. GitHub Actions runs Django tests against a
+disposable PostgreSQL instance and checks the production static build.

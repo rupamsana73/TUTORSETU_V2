@@ -6,11 +6,7 @@
     <div class="row g-4">
         <div class="col-lg-4">
             <div class="ts-card p-4 text-center mb-3">
-                {% if tutor.user.profile_image %}
-                    <img src="{{ tutor.user.profile_image.url }}" alt="{{ tutor.user.full_name }}" class="rounded-4 mb-3" style="width:130px;height:130px;object-fit:cover;">
-                {% else %}
-                    <span class="tutor-avatar-fallback mb-3" style="width:130px;height:130px;font-size:3rem;">{{ tutor.user.full_name|slice:":1"|upper }}</span>
-                {% endif %}
+                <span class="tutor-avatar-fallback mb-3" style="width:130px;height:130px;font-size:3rem;">{{ tutor.user.full_name|default:"T"|slice:":1"|upper }}</span>
                 {% if tutor.is_verified %}<div class="verified-badge mb-1"><i class="bi bi-patch-check-fill"></i> Verified Tutor</div>{% elif tutor.auto_checked %}<span class="badge text-bg-light border" title="Profile fields and file formats checked automatically. Credentials pending review.">Profile checked · ID pending</span>{% endif %}
                 {% for badge in tutor.badges.all %}<span class="badge bg-success-subtle text-success me-1">{{ badge.get_badge_display }}</span>{% endfor %}
                 <h1 class="h5 fw-bold mt-1 mb-1">{{ tutor.user.full_name }}</h1>

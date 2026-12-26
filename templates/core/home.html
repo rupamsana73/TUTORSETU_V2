@@ -11,11 +11,25 @@
                 <p>Learn at home or online. Compare subjects, fees and schedules, then request a demo class.</p>
                 <a class="mentor-link" href="{% url 'core:become_a_tutor' %}">Want to teach? <b>Become a tutor <i class="bi bi-arrow-up-right"></i></b></a>
             </div>
-            <div class="lesson">
-                <img src="{% static 'images/learning.webp' %}" width="1120" height="840" fetchpriority="high" alt="A tutor guiding a student through a notebook exercise">
-                <svg class="rays" aria-hidden="true" viewBox="0 0 75 75"><path d="M36 30L18 8 M51 24L52 3 M24 48L2 42" stroke-width="6" fill="none" stroke-linecap="round" stroke="#f5a524"/></svg>
-                <span class="float-note"><i class="bi bi-person-video3"></i> One-to-one lessons</span>
-            </div>
+            <section class="lesson" aria-label="Interactive maths lesson">
+                <div class="math-board">
+                    <div class="lesson-top">
+                        <span><i class="bi bi-mortarboard" aria-hidden="true"></i> Mini lesson</span>
+                        <span>Trigonometry</span>
+                    </div>
+                    <h2>From circle to sine wave</h2>
+                    <canvas id="sine-demo" width="600" height="242" role="img"
+                        aria-label="The height of the rotating point on the unit circle matches the height of the point on the sine curve.">
+                        The vertical coordinate of a point on the unit circle is the sine of its angle.
+                    </canvas>
+                    <div class="lesson-controls" hidden>
+                        <button type="button" aria-label="Play animation"><i aria-hidden="true" class="bi bi-play-fill"></i></button>
+                        <input type="range" aria-label="Angle in degrees" min="0" max="360" step="1" value="45">
+                        <span class="readout">sin(<span id="degrees">45</span>°) ≈ <span id="sine-value">0.71</span></span>
+                    </div>
+                    <noscript>sin(45°) ≈ 0.71. Enable JavaScript to move the point.</noscript>
+                </div>
+            </section>
         </div>
         <form class="finder" action="{% url 'tutors:list' %}" method="get" aria-label="Find a tutor">
             <label><span><i class="bi bi-book"></i> Subject</span>
@@ -89,3 +103,4 @@
 </section>
 </div>
 {% endblock %}
+{% block extra_js %}<script src="{% static 'js/lesson.js' %}"></script>{% endblock %}

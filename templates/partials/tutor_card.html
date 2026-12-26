@@ -2,11 +2,7 @@
 {# Expected context: tutor (TutorProfile), optional match (MatchResult) #}
 <div class="ts-card ts-card-hover tutor-card p-3 h-100 d-flex flex-column">
     <div class="d-flex gap-3 mb-2">
-        {% if tutor.user.profile_image %}
-            <img class="tutor-photo" src="{{ tutor.user.profile_image.url }}" alt="{{ tutor.user.full_name }}" loading="lazy">
-        {% else %}
-            <span class="tutor-avatar-fallback" aria-hidden="true">{{ tutor.user.full_name|slice:":1"|upper }}</span>
-        {% endif %}
+        <span class="tutor-avatar-fallback" aria-hidden="true">{{ tutor.user.full_name|default:"T"|slice:":1"|upper }}</span>
         <div class="flex-grow-1 min-width-0">
             {% if tutor.is_verified %}
                 <span class="verified-badge"><i class="bi bi-patch-check-fill"></i> Verified Tutor</span>

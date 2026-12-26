@@ -214,7 +214,7 @@ def tutor_dashboard(request):
 
 def _profile_completion(tutor):
     checks = [
-        bool(tutor.user.profile_image),
+        bool(tutor.user.full_name.strip()),
         bool(tutor.about),
         bool(tutor.highest_qualification),
         tutor.subjects.exists(),

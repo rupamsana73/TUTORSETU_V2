@@ -90,11 +90,6 @@ body {
 
 /* --- Tutor card ------------------------------------------- */
 .tutor-card { overflow: hidden; }
-.tutor-card .tutor-photo {
-    width: 76px; height: 76px; border-radius: 20%;
-    object-fit: cover; flex-shrink: 0;
-    border: 3px solid var(--ts-primary-soft);
-}
 .tutor-avatar-fallback {
     width: 76px; height: 76px; border-radius: 20%;
     background: linear-gradient(135deg, var(--ts-primary-soft), #f5f3ff);

@@ -1,0 +1,5 @@
+{
+  "framework": null,
+  "installCommand": "node --version",
+  "buildCommand": "node frontend/build.mjs"
+}

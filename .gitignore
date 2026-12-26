@@ -27,3 +27,6 @@ logs/
 .vscode/
 # Private uploaded verification documents
 private_media/
+.vercel/
+.env.*
+!.env.example

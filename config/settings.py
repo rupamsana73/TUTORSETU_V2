@@ -190,7 +190,7 @@ STORAGES = {
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
         if DEBUG
-        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        else "whitenoise.storage.CompressedStaticFilesStorage"
     },
 }
 
@@ -321,3 +321,32 @@ LOGGING = {
 
 SITE_NAME = "TutorSetu"
 SITE_TAGLINE = "Find the Right Tutor. Learn the Right Way."
+
+# Render assigns its hostname before build. Keep local development unchanged.
+if env("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(env("RENDER_EXTERNAL_HOSTNAME"))
+
+if env_bool("SUPABASE_STORAGE_ENABLED"):
+    for key in ("S3_ENDPOINT_URL", "S3_REGION", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"):
+        if not env(key):
+            raise ImproperlyConfigured(f"{key} is required for Supabase Storage")
+    for alias, bucket in (("default", "tutorsetu-media"), ("verification", "tutorsetu-private")):
+        STORAGES[alias] = {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "endpoint_url": env("S3_ENDPOINT_URL"),
+                "region_name": env("S3_REGION"),
+                "access_key": env("S3_ACCESS_KEY_ID"),
+                "secret_key": env("S3_SECRET_ACCESS_KEY"),
+                "bucket_name": bucket,
+                "addressing_style": "path",
+                "signature_version": "s3v4",
+                "file_overwrite": False,
+                "querystring_auth": True,
+                "querystring_expire": 300,
+            },
+        }
+
+if env("BREVO_API_KEY"):
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+    ANYMAIL = {"BREVO_API_KEY": env("BREVO_API_KEY")}

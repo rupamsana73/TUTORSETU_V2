@@ -171,21 +171,30 @@ All protected endpoints require session authentication; errors use a consistent 
 - Privacy: emails, phones, pincodes and coordinates are withheld from public pages and APIs
 - `python manage.py check --deploy` passes with 0 security warnings in production configuration
 
-## Deployment (Render)
+## Deployment (Vercel, Render and Supabase)
 
-`render.yaml` is included (web service + PostgreSQL). Manual equivalent:
-
-```bash
-pip install -r requirements.txt
-python manage.py collectstatic --noinput
-python manage.py migrate
-gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3
-```
-
-Required env vars in production: `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`,
-`DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, SMTP settings.
-
-HSTS, HTTPS redirect, secure cookies and the CSP header activate automatically when `DEBUG=False`.
+1. Import the repository root on Vercel with framework Other. The static build
+   shows a temporary launch page until RENDER_ORIGIN is set. Record the stable
+   production hostname. The build only publishes static assets. Django renders
+   dynamic HTML on Render through a same-origin rewrite.
+2. Create a dedicated Supabase project. Disable the Data API if unused so the
+   Django tables are not exposed through REST. Create two **private** Storage
+   buckets named `tutorsetu-media` and `tutorsetu-private`. Enable S3 and get
+   the S3 endpoint, region and server credentials. Never commit keys or put
+   them in Vercel. The verification download view requires admin access.
+3. Import render.yaml as a Render Blueprint. For DATABASE_URL use the Supabase
+   session pooler URI on port 5432 with a URL-encoded password and sslmode=require.
+   Set DJANGO_ALLOWED_HOSTS to the Vercel hostname without a scheme. Render's
+   assigned hostname is added automatically. Set DJANGO_CSRF_TRUSTED_ORIGINS
+   to the full HTTPS Vercel origin without a trailing slash. Supply the four S3
+   values, a verified DEFAULT_FROM_EMAIL and a server-only BREVO_API_KEY.
+   Review migrations before deploying. Builds run migrations on the configured DB.
+4. Verify /healthz/ and / on Render. Set Vercel production RENDER_ORIGIN to
+   the actual https://...onrender.com origin without a trailing slash and
+   redeploy. Do not connect untrusted preview builds to production.
+5. Test registration, email links, login, CSRF forms, private file permissions
+   and persistence after a restart before opening registration to real users.
+   Never seed demo accounts into production. Free instances may sleep.
 
 ## Future Roadmap
 

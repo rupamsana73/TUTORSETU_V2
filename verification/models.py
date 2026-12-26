@@ -8,9 +8,18 @@ from core.validators import validate_document
 from tutors.models import TutorProfile, VerificationStatus
 
 
-class PrivateMediaStorage(FileSystemStorage):
-    def __init__(self):
-        super().__init__(location=settings.PRIVATE_MEDIA_ROOT, base_url=None)
+if "verification" in settings.STORAGES:
+    from django.utils.deconstruct import deconstructible
+    from storages.backends.s3 import S3Storage
+
+    @deconstructible
+    class PrivateMediaStorage(S3Storage):
+        def __init__(self):
+            super().__init__(**settings.STORAGES["verification"]["OPTIONS"])
+else:
+    class PrivateMediaStorage(FileSystemStorage):
+        def __init__(self):
+            super().__init__(location=settings.PRIVATE_MEDIA_ROOT, base_url=None)
 
 
 private_storage = PrivateMediaStorage()

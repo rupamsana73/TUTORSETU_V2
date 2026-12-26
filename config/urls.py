@@ -2,10 +2,11 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.http import HttpResponseNotFound
+from django.http import HttpResponseNotFound, JsonResponse
 from django.urls import include, path
 
 urlpatterns = [
+    path("healthz/", lambda request: JsonResponse({"status": "ok"})),
     # Custom platform management dashboard takes precedence for /admin/dashboard etc.
     path("admin/", include("core.admin_urls")),
     path("admin/", admin.site.urls),

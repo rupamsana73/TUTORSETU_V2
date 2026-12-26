@@ -15,6 +15,7 @@ def home(request):
     )
     context = {
         "featured_tutors": featured,
+        "spotlight": ("mathematics", "physics", "chemistry", "biology", "english", "computer-science"),
         "popular_subjects": Subject.objects.filter(is_active=True, is_deleted=False),
         "popular_locations": Location.objects.filter(is_active=True, is_deleted=False),
         "subject_categories": SubjectCategory.objects.all()[:8],

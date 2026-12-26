@@ -26,7 +26,7 @@
     };
 
     // Close mobile navbar collapse on link tap
-    document.querySelectorAll("#mainNav .nav-link").forEach(function (link) {
+    document.querySelectorAll("#mainNav .nav-link:not(.dropdown-toggle)").forEach(function (link) {
         link.addEventListener("click", function () {
             var collapse = document.getElementById("mainNav");
             if (collapse && collapse.classList.contains("show") && window.bootstrap) {
@@ -44,3 +44,14 @@
         });
     });
 })();
+
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("rise-in");
+            observer.unobserve(entry.target);
+        }
+    }, {threshold: 0.08});
+    document.querySelectorAll("[data-rise]").forEach(section => observer.observe(section));
+}

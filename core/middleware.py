@@ -36,5 +36,6 @@ class SecurityHeadersMiddleware:
             ("/admin/", "/reset-password/", "/admin-invite/", "/verify-email/", "/messages/")
         ):
             response["Cache-Control"] = "private, no-store"
-            response["Referrer-Policy"] = "no-referrer"
+            # Keep the Origin header on same-site form posts, but send no cross-site referrer.
+            response["Referrer-Policy"] = "same-origin"
         return response

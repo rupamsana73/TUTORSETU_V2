@@ -35,3 +35,24 @@ class InvitationTests(TestCase):
         User.objects.create_user(self.email)
         invite(self.email)
         self.assertFalse(User.objects.get(email=self.email).is_platform_admin)
+
+    def test_browser_setup_preserves_origin_and_enforces_csrf(self):
+        from django.test import Client
+        invite(self.email)
+        code = mail.outbox[0].body.split("setup code:\n")[1].splitlines()[0]
+        path = "/admin-invite/"
+        client = Client(enforce_csrf_checks=True)
+        page = client.get(path, secure=True)
+        self.assertEqual(page["Referrer-Policy"], "same-origin")
+        self.assertIn("no-store", page["Cache-Control"])
+        data = dict(email=self.email, code=code, new_password1="Test!PassWord492",
+                    new_password2="Test!PassWord492")
+        origin = "https://testserver"
+        self.assertEqual(client.post(path, data, secure=True, HTTP_ORIGIN=origin).status_code, 403)
+        data["csrfmiddlewaretoken"] = client.cookies["csrftoken"].value
+        for untrusted in ("null", "https://other.example.org"):
+            self.assertEqual(client.post(path, data, secure=True, HTTP_ORIGIN=untrusted).status_code, 403)
+        self.assertFalse(User.objects.get(email=self.email).is_active)
+        response = client.post(path, data, secure=True, HTTP_ORIGIN=origin)
+        self.assertRedirects(response, "/login/", fetch_redirect_response=False)
+        self.assertTrue(User.objects.get(email=self.email).is_active)

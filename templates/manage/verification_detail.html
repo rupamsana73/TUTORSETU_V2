@@ -8,14 +8,14 @@
             <h2 class="h6 fw-bold">Tutor</h2>
             <p class="small mb-1"><strong>Email:</strong> {{ verification.tutor.user.email }}</p>
             <p class="small mb-1"><strong>Qualification:</strong> {{ verification.tutor.highest_qualification|default:"—" }}</p>
-            <p class="small mb-1"><strong>Degree:</strong> {{ verification.tutor.degree|default:"—" }}</p>
+            <p class="small mb-1"><strong>Institution:</strong> {{ verification.tutor.institution }} {{ verification.tutor.university }}</p><p class="small mb-1"><strong>Degree:</strong> {{ verification.tutor.degree|default:"—" }}</p>
             <p class="small mb-1"><strong>Experience:</strong> {{ verification.tutor.experience_years }} yrs</p>
             <p class="small mb-3"><strong>Submitted:</strong> {{ verification.created_at|date:"d M Y, g:i A" }}</p>
             <h2 class="h6 fw-bold">Documents (private)</h2>
             <ul class="small">
-                {% for doc in verification.documents.all %}
+                {% for doc in verification.documents.all %}{% if not doc.is_deleted %}
                     <li><a href="{% url 'manage:verification_document' document_id=doc.pk %}" target="_blank" rel="noopener">{{ doc.get_document_type_display }} <i class="bi bi-box-arrow-up-right"></i></a></li>
-                {% empty %}<li class="text-muted-ts">No documents attached.</li>{% endfor %}
+                {% endif %}{% empty %}<li class="text-muted-ts">No documents attached.</li>{% endfor %}
             </ul>
         </div>
     </div>
@@ -28,6 +28,12 @@
                     <label class="form-label">Reason (required for reject/changes)</label>
                     <textarea name="reason" class="form-control" rows="3" placeholder="e.g. Blurry ID photo — please resubmit"></textarea>
                 </div>
+                <fieldset class="mb-3 small">
+                    <legend class="h6">Required for approval</legend>
+                    <p>Check each document against the tutor’s details. Hold the decision if the issuer or authenticity is uncertain.</p>
+                    <label class="d-block mb-2"><input type="checkbox" name="identity_checked" value="yes"> I checked the identity document and matched the tutor’s name.</label>
+                    <label class="d-block"><input type="checkbox" name="certificate_checked" value="yes"> I verified the qualification and issuing institution.</label>
+                </fieldset>
                 <div class="d-flex flex-wrap gap-2">
                     <button name="action" value="approve" class="btn btn-success btn-sm" data-confirm="Approve and verify this tutor?" type="submit"><i class="bi bi-check-lg"></i> Approve</button>
                     <button name="action" value="changes" class="btn btn-warning btn-sm" type="submit"><i class="bi bi-pencil"></i> Request Changes</button>

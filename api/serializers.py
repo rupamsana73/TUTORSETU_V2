@@ -182,7 +182,7 @@ class EnquiryCreateSerializer(serializers.Serializer):
 
 
 class TutorRequestSerializer(serializers.ModelSerializer):
-    poster_name = serializers.CharField(source="poster.full_name", read_only=True)
+    poster_name = serializers.CharField(source="poster.get_role_display", read_only=True)
     applications_count = serializers.IntegerField(source="applications.count", read_only=True)
 
     class Meta:
@@ -269,7 +269,7 @@ class ConversationSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(MessageSerializer(allow_null=True))
     def get_last_message(self, obj):
-        last = obj.messages.last()
+        last = obj.messages.filter(is_deleted=False).last()
         return MessageSerializer(last).data if last else None
 
 

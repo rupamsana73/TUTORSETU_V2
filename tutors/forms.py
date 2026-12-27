@@ -35,6 +35,9 @@ class Step1BasicForm(BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop("user")
         super().__init__(*args, **kwargs)
+        if self.instance.is_verified:
+            self.fields["full_name"].disabled = True
+            self.fields["full_name"].help_text = "Contact support to change your verified name."
         self.fields["full_name"].initial = self.user.full_name
         self.fields["email"].initial = self.user.email
         self.fields["phone"].initial = self.user.phone
@@ -63,6 +66,10 @@ class Step2EducationForm(BootstrapFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance.is_verified:
+            for field in self.fields.values():
+                field.disabled = True
+            self.fields["degree"].help_text = "Contact support to update verified qualifications."
         self._bootstrap()
 
 

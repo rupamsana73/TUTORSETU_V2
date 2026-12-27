@@ -158,7 +158,7 @@ def close_enquiry(request, enquiry_id):
 def request_browse(request):
     """Public list of open tutor requests (tutors browse these)."""
     requests_qs = (
-        TutorRequest.objects.filter(status=TutorRequestStatus.OPEN, is_deleted=False)
+        TutorRequest.objects.filter(status__in=["OPEN", "RESPONDED"], is_deleted=False)
         .select_related("poster", "subject", "class_level", "location")
     )
     paginator = Paginator(requests_qs, 15)
@@ -178,6 +178,12 @@ def request_detail(request, request_id):
         my_application = TutorApplication.objects.filter(
             request=tutor_request, tutor=request.user.tutor_profile
         ).first()
+    if tutor_request.status not in ("OPEN", "RESPONDED") and not (
+        my_application or request.user == tutor_request.poster or
+        (request.user.is_authenticated and request.user.is_platform_admin)
+    ):
+        from django.http import Http404
+        raise Http404
     applications = None
     if request.user.is_authenticated and (
         request.user == tutor_request.poster or request.user.is_platform_admin
@@ -219,8 +225,9 @@ def my_requests(request):
 @student_or_parent_required
 def request_close(request, request_id):
     tutor_request = get_object_or_404(TutorRequest, pk=request_id, poster=request.user)
-    tutor_request.status = TutorRequestStatus.CANCELLED
-    tutor_request.save(update_fields=["status", "updated_at"])
+    if not TutorRequest.objects.filter(pk=request_id, status__in=["OPEN", "RESPONDED"]).update(
+            status=TutorRequestStatus.CANCELLED, updated_at=timezone.now()):
+        return redirect("marketplace:my_requests")
     messages.info(request, "Request cancelled.")
     return redirect("marketplace:my_requests")
 
@@ -230,7 +237,7 @@ def request_close(request, request_id):
 def apply_to_request(request, request_id):
     tutor = request.user.tutor_profile
     tutor_request = get_object_or_404(
-        TutorRequest, pk=request_id, status=TutorRequestStatus.OPEN, is_deleted=False
+        TutorRequest, pk=request_id, status__in=["OPEN", "RESPONDED"], is_deleted=False
     )
     if tutor_request.poster == request.user:
         messages.error(request, "You cannot apply to your own request.")
@@ -240,6 +247,9 @@ def apply_to_request(request, request_id):
         if form.is_valid():
             try:
                 with transaction.atomic():
+                    tutor_request = get_object_or_404(
+                        TutorRequest.objects.select_for_update(), pk=request_id,
+                        status__in=["OPEN", "RESPONDED"], is_deleted=False)
                     application = form.save(commit=False)
                     application.tutor = tutor
                     application.request = tutor_request
@@ -269,14 +279,28 @@ def apply_to_request(request, request_id):
 
 @require_POST
 @student_or_parent_required
+@transaction.atomic
 def respond_application(request, application_id):
     """Accept/reject a tutor's application (request owner only)."""
     application = get_object_or_404(
         TutorApplication.objects.select_related("request", "tutor__user"),
         pk=application_id, request__poster=request.user,  # IDOR-safe
     )
+    posting = TutorRequest.objects.select_for_update().get(pk=application.request_id)
+    application.refresh_from_db()
+    if (posting.is_deleted or posting.status not in ("OPEN", "RESPONDED") or
+            application.is_deleted or application.status not in ("PENDING", "SHORTLISTED")):
+        messages.info(request, "This application is no longer open.")
+        return redirect("marketplace:request_detail", request_id=posting.pk)
     action = request.POST.get("action")
     if action in (ApplicationStatus.ACCEPTED, ApplicationStatus.REJECTED, ApplicationStatus.SHORTLISTED):
+        if action == ApplicationStatus.ACCEPTED:
+            from messaging.services import get_or_create_conversation
+            posting.status = TutorRequestStatus.CLOSED
+            posting.save(update_fields=["status", "updated_at"])
+            posting.applications.exclude(pk=application.pk).filter(
+                status__in=["PENDING", "SHORTLISTED"]).update(status=ApplicationStatus.REJECTED)
+            get_or_create_conversation([posting.poster, application.tutor.user], subject=posting.title)
         application.status = action
         application.save(update_fields=["status", "updated_at"])
         notify(

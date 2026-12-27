@@ -57,23 +57,9 @@
 {% endblock %}
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script>
-(function () {
-    var labels = {{ chart_labels|safe }};
-    var users = {{ chart_users|safe }};
-    var enquiries = {{ chart_enquiries|safe }};
-    if (window.Chart) {
-        new Chart(document.getElementById("users-chart"), {
-            type: "line",
-            data: { labels: labels, datasets: [{ label: "New users", data: users, borderColor: "#4f46e5", backgroundColor: "rgba(79,70,229,.12)", fill: true, tension: .35 }] },
-            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
-        });
-        new Chart(document.getElementById("enquiries-chart"), {
-            type: "bar",
-            data: { labels: labels, datasets: [{ label: "Enquiries", data: enquiries, backgroundColor: "#f59e0b" }] },
-            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
-        });
-    }
-})();
-</script>
+{% load static %}
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_users|json_script:"chart-users" }}
+{{ chart_enquiries|json_script:"chart-enquiries" }}
+<script src="{% static 'js/dashboard.js' %}"></script>
 {% endblock %}

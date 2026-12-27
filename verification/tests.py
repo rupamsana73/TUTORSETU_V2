@@ -69,7 +69,30 @@ class AutomaticChecks(SecurityFixtureMixin, TestCase):
         self.client.post(decision, {"action": "approve"})
         self.tutor.refresh_from_db()
         self.assertFalse(self.tutor.is_verified)
-        self.client.post(reverse("manage:verification_decide",
-                                 args=[self.tutor.verifications.first().pk]), {"action": "approve"})
+        url = reverse("manage:verification_decide", args=[self.tutor.verifications.first().pk])
+        self.client.post(url, {"action": "approve"})
+        self.tutor.refresh_from_db()
+        self.assertFalse(self.tutor.is_verified)
+        self.client.post(url, {"action": "approve", "identity_checked": "yes", "certificate_checked": "yes"})
         self.tutor.refresh_from_db()
         self.assertTrue(self.tutor.is_verified)
+
+    def test_admin_document_and_profile_checks(self):
+        self.client.post(self.url, uploads())
+        review = self.tutor.verifications.get()
+        doc = review.documents.first()
+        path = reverse("manage:verification_document", args=[doc.pk])
+        self.assertEqual(self.client.get(path).status_code, 403)
+        self.login_as(self.admin)
+        self.assertContains(self.client.get(reverse("manage:verification_detail", args=[review.pk])),
+                            "identity_checked")
+        response = self.client.get(path)
+        self.assertTrue(response["Content-Disposition"].startswith("attachment"))
+        self.assertIn("no-store", response["Cache-Control"])
+        response.close()
+        doc.delete()
+        self.assertEqual(self.client.get(path).status_code, 404)
+        self.client.post(reverse("manage:verification_decide", args=[review.pk]), {
+            "action": "approve", "identity_checked": "yes", "certificate_checked": "yes"})
+        self.tutor.refresh_from_db()
+        self.assertFalse(self.tutor.is_verified)

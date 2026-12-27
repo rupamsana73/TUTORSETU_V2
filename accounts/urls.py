@@ -1,3 +1,4 @@
+from .invitations import admin_setup
 from django.contrib.auth.views import PasswordResetDoneView
 from django.urls import path
 
@@ -6,6 +7,7 @@ from . import views
 app_name = "accounts"
 
 urlpatterns = [
+    path("admin-invite/", admin_setup, name="admin_setup"),
     path("login/", views.RateLimitedLoginView.as_view(), name="login"),
     path("logout/", views.logout_view, name="logout"),
     path("post-login/", views.post_login_redirect, name="post_login"),

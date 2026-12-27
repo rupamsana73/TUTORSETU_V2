@@ -4,7 +4,7 @@
 <div class="container py-5" style="max-width: 680px;">
     <div class="ts-card p-4">
         <h1 class="h5 fw-bold mb-1">Request a Tutor</h1>
-        <p class="small text-muted-ts">Describe what you need — tutors will respond to you.</p>
+        <p class="small text-muted-ts">This request is public. Keep names, contact details, school and home address out of the title and description.</p>
         <form method="post" novalidate>
             {% csrf_token %}
             {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors }}</div>{% endif %}

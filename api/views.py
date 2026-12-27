@@ -283,9 +283,17 @@ class TutorRequestViewSet(viewsets.ModelViewSet):
         return [IsStudentOrParent()]
 
     def get_queryset(self):
-        return TutorRequest.objects.filter(is_deleted=False).select_related(
+        from django.db.models import Q
+        qs = TutorRequest.objects.filter(is_deleted=False).select_related(
             "poster", "subject", "class_level", "location"
         )
+        user = self.request.user
+        if user.is_authenticated and user.is_platform_admin:
+            return qs
+        visible = Q(status__in=["OPEN", "RESPONDED"])
+        if user.is_authenticated:
+            visible |= Q(poster=user) | Q(applications__tutor__user=user)
+        return qs.filter(visible).distinct()
 
     def perform_create(self, serializer):
         serializer.save(poster=self.request.user, status=TutorRequestStatus.OPEN)
@@ -357,14 +365,14 @@ class ConversationViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Conversation.objects.none()
-        return Conversation.objects.filter(participants=self.request.user).prefetch_related(
+        return Conversation.objects.filter(participants=self.request.user, is_deleted=False).prefetch_related(
             "conversation_participants__user", "messages__sender"
         )
 
     @action(detail=True, methods=["get"])
     def messages(self, request, pk=None):
         conversation = self.get_object()
-        messages_qs = conversation.messages.select_related("sender")
+        messages_qs = conversation.messages.filter(is_deleted=False).select_related("sender")
         page = self.paginate_queryset(messages_qs)
         return self.get_paginated_response(s.MessageSerializer(page, many=True).data)
 

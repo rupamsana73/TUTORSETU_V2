@@ -32,4 +32,9 @@ class SecurityHeadersMiddleware:
                 "font-src 'self' https://cdn.jsdelivr.net; "
                 "connect-src 'self'; frame-ancestors 'none'",
             )
+        if (getattr(request, "user", None) and request.user.is_authenticated) or request.path.startswith(
+            ("/admin/", "/reset-password/", "/admin-invite/", "/verify-email/", "/messages/")
+        ):
+            response["Cache-Control"] = "private, no-store"
+            response["Referrer-Policy"] = "no-referrer"
         return response

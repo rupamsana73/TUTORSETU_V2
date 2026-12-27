@@ -183,3 +183,12 @@ class TutorSignupTests(TutorBase):
                         {"is_deleted": True, "verification_status": VerificationStatus.PENDING}):
             TutorProfile.objects.filter(pk=self.tutor.pk).update(**changes)
             self.assertEqual(self.client.get("/tutor/dashboard/").status_code, 404)
+
+    def test_verified_tutor_identity_fields_are_locked(self):
+        self.client.force_login(self.tutor_user)
+        self.client.post("/tutor/onboarding/1/", {"full_name": "Another Person", "about": "Teaching"})
+        self.client.post("/tutor/onboarding/2/", {"degree": "Unreviewed qualification"})
+        self.tutor_user.refresh_from_db()
+        self.tutor.refresh_from_db()
+        self.assertEqual(self.tutor_user.full_name, "Match Tutor")
+        self.assertNotEqual(self.tutor.degree, "Unreviewed qualification")

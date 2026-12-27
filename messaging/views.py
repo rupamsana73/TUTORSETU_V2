@@ -18,7 +18,7 @@ from .models import Conversation, ConversationParticipant, Message
 @login_required
 def conversation_list(request):
     conversations = (
-        Conversation.objects.filter(participants=request.user)
+        Conversation.objects.filter(participants=request.user, is_deleted=False)
         .prefetch_related("conversation_participants__user", "messages")
     )
     search = request.GET.get("q", "").strip()
@@ -31,14 +31,14 @@ def conversation_list(request):
     for conv in conversations[:50]:
         others = [p.user for p in conv.conversation_participants.all() if p.user_id != request.user.pk]
         participant = conv.conversation_participants.filter(user=request.user).first()
-        last_message = conv.messages.last()
+        last_message = conv.messages.filter(is_deleted=False).last()
         unread = 0
         if participant and participant.last_read_at:
             unread = conv.messages.filter(
-                created_at__gt=participant.last_read_at
+                is_deleted=False, created_at__gt=participant.last_read_at
             ).exclude(sender=request.user).count()
         elif participant:
-            unread = conv.messages.exclude(sender=request.user).count()
+            unread = conv.messages.filter(is_deleted=False).exclude(sender=request.user).count()
         items.append(
             {"conversation": conv, "others": others, "last_message": last_message, "unread": unread}
         )
@@ -49,16 +49,22 @@ def conversation_list(request):
 def conversation_detail(request, conversation_id):
     conversation = get_object_or_404(
         Conversation.objects.prefetch_related("conversation_participants__user"),
-        pk=conversation_id,
+        pk=conversation_id, is_deleted=False,
     )
     if not conversation.is_participant(request.user):
         from django.core.exceptions import PermissionDenied
 
         raise PermissionDenied("You are not a participant in this conversation.")
-    msgs = conversation.messages.select_related("sender")[:200]
-    ConversationParticipant.objects.filter(
-        conversation=conversation, user=request.user
-    ).update(last_read_at=timezone.now())
+    recent = conversation.messages.filter(is_deleted=False).order_by("-pk")
+    newest = list(recent[:200])
+    msgs = list(reversed(newest))
+    if newest:
+        ConversationParticipant.objects.filter(
+            conversation=conversation, user=request.user
+        ).filter(Q(last_read_at__isnull=True) | Q(last_read_at__lt=newest[0].created_at)).update(
+            last_read_at=newest[0].created_at)
+    if request.GET.get("fragment") == "messages":
+        return render(request, "messaging/messages.html", {"messages_list": msgs})
     others = [p.user for p in conversation.conversation_participants.all() if p.user_id != request.user.pk]
     return render(
         request,
@@ -71,7 +77,7 @@ def conversation_detail(request, conversation_id):
 @require_POST
 @login_required
 def send_message(request, conversation_id):
-    conversation = get_object_or_404(Conversation, pk=conversation_id)
+    conversation = get_object_or_404(Conversation, pk=conversation_id, is_deleted=False)
     if not conversation.is_participant(request.user):
         from django.core.exceptions import PermissionDenied
 

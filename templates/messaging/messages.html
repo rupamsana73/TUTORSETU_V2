@@ -1,0 +1,10 @@
+        {% for message in messages_list %}
+            <div class="d-flex mb-2 {% if message.sender_id == user.pk %}justify-content-end{% endif %}">
+                <div class="p-2 px-3 rounded-4" style="max-width: 75%; background: {% if message.sender_id == user.pk %}var(--ts-primary){% else %}#f1f5f9{% endif %}; color: {% if message.sender_id == user.pk %}#fff{% else %}inherit{% endif %};">
+                    <div class="small">{{ message.body|linebreaksbr }}</div>
+                    <div class="text-end" style="font-size: .68rem; opacity: .7;">{{ message.created_at|date:"d M, g:i A" }}</div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state py-4"><i class="bi bi-chat-square-text"></i><p class="small mt-2 mb-0">Say hello to start the conversation.</p></div>
+        {% endfor %}

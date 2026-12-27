@@ -3,7 +3,6 @@
 All views are admin-only and server-side enforced. Every sensitive action is
 audit-logged with actor, target and IP.
 """
-import json
 import logging
 from datetime import timedelta
 
@@ -73,11 +72,11 @@ def dashboard(request):
     }
     return render(request, "manage/dashboard.html", {
         "stats": stats,
-        "chart_labels": json.dumps([d.strftime("%b %d") for d in days]),
-        "chart_users": json.dumps([signups.get(d.strftime("%Y-%m-%d"), 0) for d in days]),
-        "chart_enquiries": json.dumps([enquiry_counts.get(d.strftime("%Y-%m-%d"), 0) for d in days]),
+        "chart_labels": ([d.strftime("%b %d") for d in days]),
+        "chart_users": ([signups.get(d.strftime("%Y-%m-%d"), 0) for d in days]),
+        "chart_enquiries": ([enquiry_counts.get(d.strftime("%Y-%m-%d"), 0) for d in days]),
         "recent_users": User.objects.order_by("-date_joined")[:8],
-        "pending_verifications": TutorVerification.objects.filter(status="PENDING")[:5],
+        "pending_verifications": TutorVerification.objects.filter(status="PENDING", reviewed_at=None, is_deleted=False)[:5],
     })
 
 
@@ -164,8 +163,8 @@ def user_set_status(request, user_id):
     if new_status not in dict(AccountStatus.choices):
         messages.error(request, "Invalid status.")
         return redirect("manage:user_detail", user_id=user.pk)
-    if user.is_platform_admin and new_status in (AccountStatus.SUSPENDED, AccountStatus.BANNED):
-        messages.error(request, "Admin accounts cannot be suspended or banned here.")
+    if user.is_platform_admin:
+        messages.error(request, "Admin status cannot be changed here.")
         return redirect("manage:user_detail", user_id=user.pk)
     old = user.status
     with transaction.atomic():
@@ -242,6 +241,9 @@ def verification_decide(request, verification_id):
         return redirect("manage:verifications")
 
     if action == "approve":
+        if not all(request.POST.get(key) == "yes" for key in ("identity_checked", "certificate_checked")):
+            messages.error(request, "Confirm both document checks before approving.")
+            return redirect("manage:verification_detail", verification_id=verification.pk)
         supplied = set(verification.documents.filter(is_deleted=False).values_list("document_type", flat=True))
         if not {"ID_DOCUMENT", "QUALIFICATION"}.issubset(supplied):
             messages.error(request, "Both identity and qualification documents are required.")
@@ -269,7 +271,7 @@ def verification_decide(request, verification_id):
                 tutor=tutor, badge=VerificationBadge.PROFILE, defaults={"awarded_by": request.user}
             )
         audit(request, "TUTOR_APPROVED", target=tutor.user.email,
-              metadata={"verification": verification.pk})
+              metadata={"verification": verification.pk, "identity_checked": True, "certificate_checked": True})
         notify(tutor.user, NotificationType.VERIFICATION_RESULT,
                "Your tutor profile has been verified! 🎉",
                "You now have a verified badge on your TutorSetu profile.",
@@ -306,11 +308,20 @@ def verification_document(request, document_id):
 
     from verification.models import VerificationDocument
 
-    document = get_object_or_404(VerificationDocument, pk=document_id)
+    document = get_object_or_404(
+        VerificationDocument, pk=document_id, is_deleted=False,
+        verification__is_deleted=False, verification__tutor__is_deleted=False,
+    )
     if not document.file:
         raise Http404
     audit(request, "VERIFICATION_DOC_VIEWED", target=f"document:{document_id}")
-    return FileResponse(document.file.open("rb"), as_attachment=False)
+    try:
+        response = FileResponse(document.file.open("rb"), as_attachment=True)
+    except FileNotFoundError:
+        raise Http404
+    response["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 # ---------------------------------------------------------------------------

@@ -8,7 +8,7 @@
             <span class="badge bg-secondary-subtle text-secondary">{{ tutor_request.get_status_display }}</span>
         </div>
         <div class="small text-muted-ts mb-2">
-            Posted by {{ tutor_request.poster.full_name }} · {{ tutor_request.created_at|date:"d M Y" }}
+            Posted by {{ tutor_request.poster.get_role_display }} · {{ tutor_request.created_at|date:"d M Y" }}
         </div>
         <p>{{ tutor_request.description|linebreaksbr }}</p>
         <div class="small">
@@ -24,10 +24,10 @@
         {% endif %}
     </div>
 
-    {% if user.is_authenticated and user.is_tutor and tutor_request.status == 'OPEN' %}
+    {% if user.is_authenticated and user.is_tutor %}
         {% if my_application %}
             <div class="alert alert-info small">You have already responded to this request (status: {{ my_application.get_status_display }}).</div>
-        {% else %}
+        {% elif tutor_request.status == 'OPEN' or tutor_request.status == 'RESPONDED' %}
             <a class="btn btn-ts-primary" href="{% url 'marketplace:apply' request_id=tutor_request.pk %}">Respond to this Request</a>
         {% endif %}
     {% endif %}
@@ -46,7 +46,7 @@
                         </div>
                         <div class="d-flex flex-column align-items-end gap-1">
                             <span class="badge bg-secondary-subtle text-secondary">{{ application.get_status_display }}</span>
-                            {% if application.status == 'PENDING' %}
+                            {% if application.status == 'PENDING' or application.status == 'SHORTLISTED' %}
                                 <form method="post" action="{% url 'marketplace:respond_application' application_id=application.pk %}" class="d-flex gap-1">
                                     {% csrf_token %}
                                     <button name="action" value="ACCEPTED" class="btn btn-success btn-sm" type="submit">Accept</button>

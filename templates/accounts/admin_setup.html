@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Administrator setup | TutorSetu{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:520px">
+  <div class="ts-card p-4">
+    <h1 class="h4 fw-bold">Activate administrator access</h1>
+    <p>Enter the email and private code from your invitation. It expires in 24 hours.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="mb-3 d-grid gap-1">
+          {{ field.label_tag }}{{ field }}{{ field.errors }}
+          {% if field.help_text %}<div class="small text-muted-ts">{{ field.help_text }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="btn btn-ts-primary w-100" type="submit">Set password and activate</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

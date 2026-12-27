@@ -1,0 +1,37 @@
+from unittest.mock import patch
+from datetime import timedelta
+from django.core import mail
+from django.test import TestCase, override_settings
+from .invitations import invite, invitation
+from .models import User
+
+
+@override_settings(PUBLIC_ORIGIN="https://example.org", RATELIMIT_ENABLE=False)
+class InvitationTests(TestCase):
+    email = "owner@example.org"
+
+    def test_private_invitation(self):
+        invite(self.email)
+        user = User.objects.get(email=self.email)
+        self.assertFalse(user.is_active or user.has_usable_password() or user.is_staff or user.is_superuser)
+        self.assertContains(self.client.get("/admin-invite/"), "Activate administrator")
+        code = mail.outbox[0].body.split("setup code:\n")[1].splitlines()[0]
+        data = dict(email=self.email, code=code, new_password1="Test!PassWord492",
+                    new_password2="Test!PassWord492")
+        url = "/admin-invite/"
+        self.assertContains(self.client.post(url, {**data, "email": "missing@example.org"}), "invalid")
+        self.assertContains(self.client.post(url, {**data, "code": "wrong"}), "invalid")
+        with patch.object(invitation, "_now", return_value=invitation._now()+timedelta(days=2)):
+            self.assertContains(self.client.post(url, data), "invalid")
+        self.assertRedirects(self.client.post(url, data), "/login/", fetch_redirect_response=False)
+        self.assertContains(self.client.post(url, data), "invalid")
+        self.assertTrue(self.client.login(email=self.email, password=data["new_password1"]))
+        self.assertEqual(self.client.get("/admin/dashboard/").status_code, 200)
+
+    def test_no_upgrade_or_undelivered_account(self):
+        with patch("accounts.invitations.send_mail", return_value=0), self.assertRaises(RuntimeError):
+            invite(self.email)
+        self.assertFalse(User.objects.exists())
+        User.objects.create_user(self.email)
+        invite(self.email)
+        self.assertFalse(User.objects.get(email=self.email).is_platform_admin)

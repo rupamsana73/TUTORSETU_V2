@@ -52,3 +52,20 @@ class MessagingTests(TestCase):
         ).exclude(pk__in=[]).filter(subject="").exists())
         self.assertFalse(Conversation.objects.filter(
             conversation_participants__user=self.alice).count() > 0)
+
+    def test_fragment_only_shows_recent_visible_messages_to_members(self):
+        conv = get_or_create_conversation([self.alice, self.bob])
+        Message.objects.bulk_create([
+            Message(conversation=conv, sender=self.alice, body=f"line-{i:03}")
+            for i in range(202)
+        ])
+        Message.objects.create(conversation=conv, sender=self.bob, body="removed", is_deleted=True)
+        path = f"/messages/{conv.pk}/?fragment=messages"
+        self.client.force_login(self.bob)
+        result = self.client.get(path)
+        self.assertContains(result, "line-201")
+        self.assertNotContains(result, "line-000")
+        self.assertNotContains(result, "removed")
+        self.assertIn("no-store", result["Cache-Control"])
+        self.client.force_login(self.eve)
+        self.assertEqual(self.client.get(path).status_code, 403)

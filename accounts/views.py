@@ -9,7 +9,7 @@ from django.contrib.auth.views import LoginView, PasswordResetConfirmView, Passw
 from django.db import transaction
 from django.contrib.auth.views import INTERNAL_RESET_SESSION_TOKEN
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
@@ -31,7 +31,15 @@ logger = logging.getLogger("tutorsetu")
 class RateLimitedLoginView(LoginView):
     form_class = LoginForm
     template_name = "accounts/login.html"
-    redirect_authenticated_user = True
+
+    def dispatch(self, request, *args, **kwargs):
+        self.admin_login = self.get_redirect_url() == reverse("manage:dashboard")
+        self.redirect_authenticated_user = (
+            not self.admin_login or
+            (request.user.is_authenticated and request.user.is_platform_admin)
+        )
+        self.extra_context = {"admin_login": self.admin_login}
+        return super().dispatch(request, *args, **kwargs)
 
     @method_decorator(
         ratelimit(key="ip", rate=RATE_LIMITS["login"], method="POST", block=True)
@@ -44,6 +52,9 @@ class RateLimitedLoginView(LoginView):
         if user.is_account_blocked:
             messages.error(self.request, "This account is restricted. Contact support.")
             return redirect("accounts:login")
+        if self.admin_login and not user.is_platform_admin:
+            form.add_error(None, "This account does not have administrator access. Use your administrator email.")
+            return self.form_invalid(form)
         user.last_login_ip = get_client_ip(self.request)
         user.save(update_fields=["last_login_ip"])
         audit(self.request, "LOGIN", target=user.email, user=user)

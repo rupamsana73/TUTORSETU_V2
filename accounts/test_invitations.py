@@ -56,3 +56,19 @@ class InvitationTests(TestCase):
         response = client.post(path, data, secure=True, HTTP_ORIGIN=origin)
         self.assertRedirects(response, "/login/", fetch_redirect_response=False)
         self.assertTrue(User.objects.get(email=self.email).is_active)
+
+    def test_dashboard_login_switches_only_after_admin_authentication(self):
+        student = User.objects.create_user("student@example.org", "StudentPass327!")
+        admin = User.objects.create_user(self.email, "AdminPass729!", role="ADMIN", _allow_admin=True)
+        login = "/login/?next=/admin/dashboard/"
+        self.client.force_login(student)
+        self.assertContains(self.client.get("/admin/dashboard/"), "Switch to administrator", status_code=403)
+        self.assertContains(self.client.get(login), "Administrator login")
+        for email, password in [(student.email, "StudentPass327!"), (admin.email, "incorrect")]:
+            result = self.client.post(login, {"username": email, "password": password})
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(self.client.session["_auth_user_id"], str(student.pk))
+        result = self.client.post(login, {"username": admin.email, "password": "AdminPass729!"})
+        self.assertRedirects(result, "/admin/dashboard/")
+        self.assertEqual(self.client.session["_auth_user_id"], str(admin.pk))
+        self.assertRedirects(self.client.get(login), "/admin/dashboard/")

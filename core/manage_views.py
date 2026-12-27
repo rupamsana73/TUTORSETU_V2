@@ -186,15 +186,11 @@ def user_set_status(request, user_id):
 def user_password_reset(request, user_id):
     """Trigger a reset email — admins never see or set plaintext passwords."""
     user = get_object_or_404(User, pk=user_id)
-    from django.contrib.auth.forms import PasswordResetForm
+    from accounts.recovery import RecoveryForm
 
-    form = PasswordResetForm({"email": user.email})
+    form = RecoveryForm({"email": user.email})
     if form.is_valid():
-        form.save(
-            request=request, use_https=request.is_secure(),
-            email_template_name="accounts/emails/password_reset_email.html",
-            subject_template_name="accounts/emails/password_reset_subject.txt",
-        )
+        form.save(request=request, use_https=request.is_secure())
         audit(request, "ADMIN_PASSWORD_RESET_SENT", target=user.email)
         messages.success(request, f"Password reset email sent to {user.email}.")
     return redirect("manage:user_detail", user_id=user.pk)

@@ -56,6 +56,11 @@ class RegistrationRecoveryTests(BaseAccountsTest):
         self.assertEqual(response.status_code, 302)
         url = next(line for line in mail.outbox[0].body.splitlines() if line.startswith("https://"))
         self.assertEqual(urlparse(url).netloc, "example.org")
+        html, mime = mail.outbox[0].alternatives[0]
+        self.assertEqual(mime, "text/html")
+        self.assertIn(f'href="{url}"', html)
+        self.assertIn("Reset Password", html)
+        self.assertIn("15 minutes", html)
         path = urlparse(url).path
         target = self.client.get(path).url
         new = "Mango-Tree.9123"
@@ -63,6 +68,12 @@ class RegistrationRecoveryTests(BaseAccountsTest):
         self.assertRedirects(response, "/login/", fetch_redirect_response=False)
         user.refresh_from_db()
         self.assertTrue(user.check_password(new))
+        self.assertEqual(len(mail.outbox), 2)
+        alert = mail.outbox[1]
+        self.assertEqual(alert.to, [user.email])
+        self.assertIn("password was changed", alert.subject)
+        self.assertNotIn(new, alert.body)
+        self.assertNotIn(url, alert.body)
         self.assertContains(self.client.get(path), "invalid or has expired")
 
 
@@ -96,3 +107,47 @@ class RelayTests(BaseAccountsTest):
         for address in (user.email, "unknown@example.org"):
             self.assertContains(self.client.post("/forgot-password/", {"email": address}),
                                 "temporarily unavailable")
+
+
+class RecoveryTests(BaseAccountsTest):
+    def test_expiry_including_already_open_form(self):
+        from datetime import datetime, timedelta
+        from .tokens import reset_token, email_verification_token
+        user = self.make_user("expires@example.org", "STUDENT")
+        now = datetime.now()
+        with patch.object(reset_token, "_now", return_value=now):
+            self.client.post("/forgot-password/", {"email": user.email})
+        link = next(s for s in mail.outbox[0].body.splitlines() if s.startswith("http"))
+        path = urlparse(link).path
+        verify = email_verification_token.make_token(user)
+        with patch.object(reset_token, "_now", return_value=now + timedelta(seconds=899)):
+            target = self.client.get(path).url
+            self.assertContains(self.client.get(target), "new_password1")
+        later = now + timedelta(minutes=15)
+        with patch.object(reset_token, "_now", return_value=later):
+            new = "New-1234!Mango"
+            result = self.client.post(target, {"new_password1": new, "new_password2": new})
+            self.assertContains(result, "invalid or has expired")
+            self.assertContains(self.client.get(path), "invalid or has expired")
+        with patch.object(email_verification_token, "_now", return_value=later):
+            self.assertTrue(email_verification_token.check_token(user, verify))
+        user.refresh_from_db()
+        self.assertFalse(user.check_password(new))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_unknown_address_receives_same_redirect_and_no_email(self):
+        self.assertRedirects(self.client.post("/forgot-password/", {"email": "unknown@example.org"}),
+                             "/forgot-password/sent/", fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_change_in_settings_survives_notification_failure(self):
+        user = self.make_user("settings@example.org", "STUDENT")
+        self.client.force_login(user)
+        new = "New-1234!Mango"
+        with patch("accounts.recovery.send_mail", side_effect=OSError) as send:
+            result = self.client.post("/settings/change-password/", {
+                "old_password": "Passw0rd!23", "new_password1": new, "new_password2": new})
+        self.assertEqual(result.status_code, 302)
+        send.assert_called_once()
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(new))

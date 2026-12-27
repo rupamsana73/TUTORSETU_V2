@@ -6,6 +6,8 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView, PasswordResetConfirmView, PasswordResetView
+from django.db import transaction
+from django.contrib.auth.views import INTERNAL_RESET_SESSION_TOKEN
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
@@ -19,6 +21,8 @@ from .forms import (
     LoginForm, ParentRegistrationForm, StudentRegistrationForm, TutorRegistrationForm,
 )
 from .models import User, UserRole
+from .recovery import RecoveryForm, notify_password_changed
+from .tokens import reset_token
 from .services import EmailAlreadyRegistered, mail_available, register_account, send_verification_email
 
 logger = logging.getLogger("tutorsetu")
@@ -144,8 +148,7 @@ def verify_email(request, uidb64, token):
 
 class RateLimitedPasswordResetView(PasswordResetView):
     template_name = "accounts/password_reset.html"
-    email_template_name = "accounts/emails/password_reset_email.html"
-    subject_template_name = "accounts/emails/password_reset_subject.txt"
+    form_class = RecoveryForm
     success_url = reverse_lazy("accounts:password_reset_done")
 
     @method_decorator(
@@ -163,29 +166,27 @@ class RateLimitedPasswordResetView(PasswordResetView):
         ):
             form.add_error(None, "Email delivery is temporarily unavailable. Please try again later.")
             return self.form_invalid(form)
-        # Response never reveals whether the email exists.
-        messages.success(
-            self.request,
-            "If your account is eligible, check your inbox for instructions.",
-        )
-        from urllib.parse import urlsplit
-        if settings.PUBLIC_ORIGIN:
-            form.save(
-                domain_override=urlsplit(settings.PUBLIC_ORIGIN).netloc, use_https=True,
-                email_template_name=self.email_template_name,
-                subject_template_name=self.subject_template_name, request=self.request,
-            )
-            return redirect(self.success_url)
         return super().form_valid(form)
 
 
 class RateLimitedPasswordResetConfirmView(PasswordResetConfirmView):
+    token_generator = reset_token
     template_name = "accounts/password_reset_confirm.html"
     success_url = reverse_lazy("accounts:login")
 
     def form_valid(self, form):
+        # Serialize simultaneous submissions and recheck the token after locking.
+        with transaction.atomic():
+            current = User.objects.select_for_update().filter(pk=self.user.pk).first()
+            token = self.request.session.get(INTERNAL_RESET_SESSION_TOKEN)
+            if not self.token_generator.check_token(current, token):
+                self.validlink = False
+                return self.render_to_response(self.get_context_data())
+            self.user = form.user = current
+            response = super().form_valid(form)
+        notify_password_changed(current)
         messages.success(self.request, "Your password has been reset. Please log in.")
-        return super().form_valid(form)
+        return response
 
 
 @login_required
@@ -195,6 +196,7 @@ def change_password(request):
         if form.is_valid():
             user = form.save()
             update_session_auth_hash(request, user)
+            notify_password_changed(user)
             audit(request, "PASSWORD_CHANGED", target=user.email)
             messages.success(request, "Your password was changed.")
             return redirect("accounts:settings")

@@ -184,7 +184,8 @@ def tutor_detail(request, slug):
 # Tutor area (Phase 3)
 # ---------------------------------------------------------------------------
 def _get_own_profile(request):
-    return get_object_or_404(TutorProfile.objects.public(), user=request.user)
+    # A tutor needs the dashboard to finish and publish their own draft.
+    return get_object_or_404(TutorProfile.objects.eligible(), user=request.user)
 
 
 @tutor_required

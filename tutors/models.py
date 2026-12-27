@@ -32,12 +32,15 @@ class Weekday(models.IntegerChoices):
 
 
 class TutorQuerySet(models.QuerySet):
-    def public(self):
+    def eligible(self):
         return self.filter(
-            is_published=True, is_deleted=False, user__is_active=True,
+            is_deleted=False, user__is_active=True,
             user__status="ACTIVE", user__role="TUTOR",
             verification_status__in=[VerificationStatus.PENDING, VerificationStatus.VERIFIED],
         )
+
+    def public(self):
+        return self.eligible().filter(is_published=True)
 
 
 class TutorProfile(TimeStampedModel):

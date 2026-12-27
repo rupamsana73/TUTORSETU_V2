@@ -148,3 +148,38 @@ class PublicSearchTests(TutorBase):
         self.tutor.save()
         self.assertNotContains(self.client.get("/"), "Match Tutor")
         self.assertNotContains(self.client.get("/tutors/"), "Match Tutor")
+
+
+class TutorSignupTests(TutorBase):
+    def test_signup_redirects_to_private_dashboard_and_onboarding(self):
+        response = self.client.post("/register/tutor/", {
+            "full_name": "New Tutor", "email": "new@example.org",
+            "gender": "FEMALE", "city": self.location.pk, "teaching_mode": "ONLINE",
+            "password1": "Passw0rd!23", "password2": "Passw0rd!23",
+        }, follow=True)
+        self.assertEqual(response.redirect_chain, [("/tutor/dashboard/", 302)])
+        self.assertContains(response, "Tutor Dashboard")
+        profile = TutorProfile.objects.get(user__email="new@example.org")
+        self.assertEqual(profile.user.gender, "FEMALE")
+        self.assertFalse(TutorProfile.objects.public().filter(pk=profile.pk).exists())
+        for path in ("/tutor/onboarding/1/", "/tutor/availability/", "/tutor/profile/extras/"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+        self.client.logout()
+        self.assertTrue(self.client.login(email="new@example.org", password="Passw0rd!23"))
+        self.assertContains(self.client.get("/tutor/dashboard/"), "Tutor Dashboard")
+
+    def test_unpublish_and_republish(self):
+        self.client.force_login(self.tutor_user)
+        for expected in (False, True):
+            response = self.client.post("/tutor/profile/publish/", follow=True)
+            self.assertContains(response, "Tutor Dashboard")
+            self.tutor.refresh_from_db()
+            self.assertEqual(self.tutor.is_published, expected)
+
+    def test_suspended_and_deleted_profiles_remain_restricted(self):
+        self.client.force_login(self.tutor_user)
+        for changes in ({"verification_status": VerificationStatus.SUSPENDED},
+                        {"is_deleted": True, "verification_status": VerificationStatus.PENDING}):
+            TutorProfile.objects.filter(pk=self.tutor.pk).update(**changes)
+            self.assertEqual(self.client.get("/tutor/dashboard/").status_code, 404)

@@ -99,6 +99,9 @@ class ParentRegistrationForm(BaseRegistrationForm):
 class TutorRegistrationForm(BaseRegistrationForm):
     role = UserRole.TUTOR
 
+    class Meta(BaseRegistrationForm.Meta):
+        fields = (*BaseRegistrationForm.Meta.fields, "gender")
+
     gender = forms.ChoiceField(
         choices=UserGender.choices, widget=forms.Select(attrs={"class": "form-select"})
     )

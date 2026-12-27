@@ -89,7 +89,7 @@ class AutomaticChecks(SecurityFixtureMixin, TestCase):
         response = self.client.get(path)
         self.assertTrue(response["Content-Disposition"].startswith("attachment"))
         self.assertIn("no-store", response["Cache-Control"])
-        response.close()
+        self.assertTrue(b"".join(response.streaming_content))
         doc.delete()
         self.assertEqual(self.client.get(path).status_code, 404)
         self.client.post(reverse("manage:verification_decide", args=[review.pk]), {

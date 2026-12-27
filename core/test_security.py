@@ -431,7 +431,7 @@ class UploadAndPrivateDocumentTests(SecurityFixtureMixin, TestCase):
                     reverse("manage:verification_document", args=[document.pk])
                 )
                 self.assertEqual(response.status_code, 200)
-                response.close()
+                self.assertTrue(b"".join(response.streaming_content))
 
     def test_malformed_image_upload_is_rejected(self):
         self.login_as(self.tutor_user)

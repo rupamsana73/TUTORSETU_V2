@@ -39,4 +39,6 @@ jobs:
           python manage.py collectstatic --noinput
           node --check static/js/main.js
           node --check static/js/lesson.js
+          node --check static/js/chat.js
+          node --check static/js/dashboard.js
           RENDER_ORIGIN=https://example.onrender.com node frontend/build.mjs

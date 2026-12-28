@@ -39,8 +39,12 @@ class RateLimitedLoginView(LoginView):
             not self.admin_login or
             (request.user.is_authenticated and request.user.is_platform_admin)
         )
-        self.extra_context = {"admin_login": self.admin_login}
         return super().dispatch(request, *args, **kwargs)
+
+    def get_success_url(self):
+        if self.request.user.is_authenticated and self.request.user.is_platform_admin:
+            return reverse("manage:dashboard")
+        return super().get_success_url()
 
     def get_initial(self):
         initial = super().get_initial()
@@ -76,7 +80,7 @@ class RateLimitedLoginView(LoginView):
             messages.error(self.request, "This account is restricted. Contact support.")
             return redirect("accounts:login")
         if self.admin_login and not user.is_platform_admin:
-            form.add_error(None, "This account does not have administrator access. Use your administrator email.")
+            form.add_error(None, "This account cannot access that page. Please use another account.")
             return self.form_invalid(form)
         user.last_login_ip = get_client_ip(self.request)
         user.save(update_fields=["last_login_ip"])

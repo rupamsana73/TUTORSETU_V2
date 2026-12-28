@@ -1,15 +1,16 @@
 {% extends "base.html" %}
+{% block canonical %}{% endblock %}
 {% block title %}Login | TutorSetu{% endblock %}
 {% block content %}
 <div class="container py-5" style="max-width: 460px;">
     <div class="ts-card p-4">
-        <h1 class="h4 fw-bold text-center mb-3">{% if admin_login %}Administrator login{% else %}Welcome back{% endif %}</h1>
-        {% if admin_login %}
-            <p class="small text-muted-ts">{% if user.is_authenticated %}Signing in will switch accounts. {% endif %}Use your administrator email and TutorSetu password.</p>
+        <h1 class="h4 fw-bold text-center mb-3">Welcome back</h1>
+        {% if user.is_authenticated %}
+            <p class="small text-muted-ts">Signing in will switch accounts.</p>
         {% endif %}
         {% if form.non_field_errors %}
             <div class="alert alert-danger small">{% for error in form.non_field_errors %}{{ error }}{% endfor %}
-                {% if admin_login %}Check your administrator email and type the latest password manually if autofill used an old one.{% endif %}
+                Check your email address and make sure autofill used your latest password.
             </div>
         {% endif %}
         <form method="post" novalidate>
@@ -30,11 +31,8 @@
         <div class="text-center mt-3 small">
             <a href="{% url 'accounts:password_reset' %}">Forgot your password?</a>
         </div>
-        {% if not admin_login %}
-        <p class="text-center small mt-2"><a href="{% url 'accounts:login' %}?next={% url 'manage:dashboard' %}">Administrator login</a></p>
         <hr>
         <p class="text-center small text-muted-ts mb-0">New to TutorSetu? <a href="{% url 'accounts:register' %}">Create an account</a></p>
-        {% endif %}
     </div>
 </div>
 {% endblock %}

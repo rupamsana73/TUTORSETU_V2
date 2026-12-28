@@ -62,8 +62,8 @@ class InvitationTests(TestCase):
         admin = User.objects.create_user(self.email, "AdminPass729!", role="ADMIN", _allow_admin=True)
         login = "/login/?next=/admin/dashboard/"
         self.client.force_login(student)
-        self.assertContains(self.client.get("/admin/dashboard/"), "Switch to administrator", status_code=403)
-        self.assertContains(self.client.get(login), "Administrator login")
+        self.assertContains(self.client.get("/admin/dashboard/"), "Switch accounts", status_code=403)
+        self.assertContains(self.client.get(login), "Signing in will switch accounts")
         for email, password in [(student.email, "StudentPass327!"), (admin.email, "incorrect")]:
             result = self.client.post(login, {"username": email, "password": password})
             self.assertEqual(result.status_code, 200)
@@ -99,3 +99,13 @@ class InvitationTests(TestCase):
         self.assertRedirects(self.client.post(url, {"username": self.email.upper(), "password": new}),
                              "/admin/dashboard/")
         self.assertEqual(self.client.session["_auth_user_id"], str(admin.pk))
+
+    def test_common_login_routes_admin_without_public_admin_links(self):
+        for url in ("/login/", "/login/?next=/admin/dashboard/"):
+            response = self.client.get(url)
+            self.assertContains(response, "Welcome back")
+            self.assertNotContains(response, "Administrator login")
+            self.assertNotContains(response, "/admin/dashboard/")
+        User.objects.create_user(self.email, "AdminPass729!", role="ADMIN", _allow_admin=True)
+        result = self.client.post("/login/", {"username": self.email, "password": "AdminPass729!"})
+        self.assertRedirects(result, "/admin/dashboard/")

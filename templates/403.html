@@ -5,8 +5,8 @@
     <div class="display-1 fw-bold text-warning">403</div>
     <h1 class="h3 fw-bold">Access denied</h1>
     {% if request.resolver_match.view_name == 'manage:dashboard' and user.is_authenticated and not user.is_platform_admin %}
-    <p class="text-muted-ts">Your current account does not have administrator access.</p>
-    <a href="{% url 'accounts:login' %}?next={% url 'manage:dashboard' %}" class="btn btn-ts-primary">Switch to administrator account</a>
+    <p class="text-muted-ts">Your current account cannot access this page.</p>
+    <a href="{% url 'accounts:login' %}?next={% url 'manage:dashboard' %}" class="btn btn-ts-primary">Switch accounts</a>
     {% else %}
     <p class="text-muted-ts">You don't have permission to access this page, or you've made too many requests. Please wait and try again.</p>
     {% endif %}

@@ -106,7 +106,7 @@ class SocialTests(BaseAccountsTest):
         full = measure()
         print("Discussion page SELECTs (1 vs 6 posts)",initial,full)
         self.assertLessEqual(full, initial)
-        for tab, length in (("all",33),("discussion",27)):
+        for tab, length in (("all",27),("discussion",27)):
             rows=[]
             for page in range(1,(length+5)//6+1):
                 rows.extend(self.client.get(f"/?feed={tab}&page={page}").context["posts"])

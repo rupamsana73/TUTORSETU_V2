@@ -48,7 +48,6 @@
             <span class="feed-avatar" aria-hidden="true">{% if post.kind == "request" %}<i class="bi bi-mortarboard"></i>{% else %}{{ post.name|first|upper }}{% endif %}</span>
             <div class="feed-author">
                 <strong>{{ post.name|default:"Tutor" }}</strong>
-                {% if post.demo %}<span class="feed-demo">Demo</span>{% endif %}
                 <div>{% if post.kind == "request" %}Tutor request{% else %}Tutor{% endif %}{% if post.city %} · {{ post.city }}{% endif %}{% if post.updated %} · {{ post.updated|date:"j M Y" }}{% endif %}</div>
             </div>
             <b class="feed-label">{{ post.label }}</b>
@@ -60,15 +59,7 @@
             {% if post.level %}<span>{{ post.level }}</span>{% endif %}
         </div>
         <footer>
-            {% if post.demo %}
-            <details>
-                <summary>{% if post.kind == 'tutor' %}View sample profile{% else %}View sample request{% endif %} <i class="bi bi-chevron-down"></i></summary>
-                <p>{{ post.detail }}</p>
-                <small>This is a fictional example. Messaging is unavailable.</small>
-            </details>
-            {% else %}
-                <a href="{{ post.url }}">{% if post.kind == 'tutor' %}View tutor profile{% else %}View request{% endif %} <i class="bi bi-arrow-right"></i></a>
-            {% endif %}
+            <a href="{{ post.url }}">{% if post.kind == 'tutor' %}View tutor profile{% else %}View request{% endif %} <i class="bi bi-arrow-right"></i></a>
             {% if post.kind == 'tutor' %}
                 <a href="{% url 'tutors:list' %}">Find tutors <i class="bi bi-search"></i></a>
             {% else %}
@@ -88,6 +79,15 @@
                 <h2>Follow a teacher to see their updates</h2><a href="/tutors/">Find tutors</a>
             {% elif feed_tab == 'discussion' %}
                 <h2>Start a discussion</h2><p>Share your first question or teaching tip above.</p>
+            {% elif feed_tab == 'tutor' %}
+                <h2>No tutor posts yet</h2>
+                <a href="{% url 'tutors:list' %}">Find tutors</a>
+            {% elif feed_tab == 'all' %}
+                <h2>No posts yet</h2>
+                <p>Published profiles and new tutor requests will appear here.</p>
+            {% elif feed_tab == 'request' and user.is_tutor %}
+                <h2>No open requests yet</h2>
+                <p>Check back for new requests from students and parents.</p>
             {% elif user.is_tutor %}
                 <h2>No live tutor post yet</h2>
                 <p>Complete at least 60% of your profile, then select Publish Profile on your dashboard.</p>

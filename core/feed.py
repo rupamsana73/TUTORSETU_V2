@@ -1,4 +1,4 @@
-"""Public home feed. Examples are presentation data, never accounts or leads."""
+"""Learning feed of published tutor profiles, open requests and member discussions."""
 from itertools import zip_longest
 from . import social
 
@@ -8,27 +8,6 @@ from django.urls import reverse
 from marketplace.models import TutorRequest
 from locations.search import in_coverage
 from tutors.models import TutorProfile
-
-EXAMPLES = (
-    ("tutor", "Ananya Sen", "Howrah", "Mathematics", "Classes 8–10", "₹350/hr",
-     "Algebra without the guesswork", "I use small puzzles and graphs to explain equations. We finish each class with a problem you can solve on your own.",
-     "Online & at home · English and Bengali · Weekday evenings"),
-    ("request", "Student", "Kolkata", "Physics", "Class 11", "Online",
-     "Looking for help with mechanics", "I can follow the formulas, but I get stuck drawing force diagrams. Looking for two evening lessons a week.",
-     "CBSE · Prefer Tuesdays and Thursdays · Budget ₹400 per lesson"),
-    ("tutor", "Arjun Das", "Kolkata", "English", "Classes 6–9", "₹300/hr",
-     "Build confidence in spoken English", "We read short stories, act out conversations and work on pronunciation in a relaxed one-to-one class.",
-     "Online · Weekend mornings · Reading and creative writing"),
-    ("request", "Student", "Howrah", "Computer science", "Class 12", "At home",
-     "Need a Python tutor for board exams", "I want to practise functions, file handling and SQL with a tutor who can explain my mistakes.",
-     "Two lessons a week · Bengali or English · After school"),
-    ("tutor", "Nandini Roy", "Howrah", "Biology", "Classes 11–12", "₹450/hr",
-     "From cell diagrams to exam answers", "Bring a chapter you find confusing. We will map its key ideas, draw the diagrams and practise short answers.",
-     "Online · ISC and CBSE · Saturday afternoons"),
-    ("request", "Student", "Kolkata", "Mathematics", "Class 9", "Online",
-     "Can someone help me with geometry?", "I need help working out which theorem to use in a proof. Weekend mornings work best.",
-     "ICSE · One-to-one · One session a week"),
-)
 
 
 def home_feed(params, viewer=None, places=None):
@@ -80,11 +59,6 @@ def home_feed(params, viewer=None, places=None):
                                  label=item.get_mode_display(), title=f"Looking for a {subject} tutor" if subject else "Tutor wanted",
                                  body="Open for tutor applications. See the request for lesson preferences.",
                                  url=reverse("marketplace:request_detail", args=[item.pk]), updated=item.created_at))
-    for kind, name, city, subject, level, label, title, body, detail in EXAMPLES:
-        if places is None and tab in ("all", kind):
-            (tutors if kind == "tutor" else requests).append(dict(
-                kind=kind, name=name, city=city, subject=subject, level=level, label=label,
-                title=title, body=body, detail=detail, demo=True))
     posts = [post for pair in zip_longest(tutors, requests) for post in pair if post]
     posts = social.timeline(viewer, tab, posts, places, params)
     return {"can_view_own_posts": bool(member), "feed_tab": tab, "posts": Paginator(posts, 6).get_page(params.get("page"))}

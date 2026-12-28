@@ -1,24 +1,18 @@
 from django.urls import reverse
 
-from accounts.models import User
 from accounts.tests import BaseAccountsTest
 from marketplace.models import TutorRequest
 
 
 class HomeFeedTests(BaseAccountsTest):
-    def test_demo_feed_needs_no_accounts(self):
-        response = self.client.get("/")
-        self.assertContains(response, 'class="feed-demo"', count=6)
-        self.assertEqual(response.context["posts"][0]["kind"], "tutor")
-        self.assertContains(response, "View sample profile", count=3)
-        self.assertContains(response, "View sample request", count=3)
-        self.assertFalse(User.objects.exists())
-        self.assertFalse(TutorRequest.objects.exists())
-        for kind in ("tutor", "request"):
+    def test_empty_feed_has_no_sample_cards(self):
+        for kind in ("all", "tutor", "request"):
             response = self.client.get("/", {"feed": kind})
-            self.assertEqual([p["kind"] for p in response.context["posts"]], [kind]*3)
+            self.assertEqual(len(response.context["posts"]), 0)
+            self.assertNotContains(response, "feed-demo")
+            self.assertNotContains(response, "View sample")
 
-    def test_public_tutor_and_open_request_precede_samples(self):
+    def test_public_tutor_and_open_request_are_the_only_listings(self):
         teacher, tutor = self.make_tutor(full_name="Published Tutor")
         student = self.make_user("private@example.org", "STUDENT", full_name="Private Student")
         item = TutorRequest.objects.create(poster=student, title="Private title", description="Private text")
@@ -28,12 +22,13 @@ class HomeFeedTests(BaseAccountsTest):
         self.assertEqual(posts[1]["url"], reverse("marketplace:request_detail", args=[item.pk]))
         self.assertNotContains(response, "Private")
         self.assertNotContains(response, student.email)
-        self.assertContains(response, "More posts")
+        self.assertEqual(len(posts), 2)
+        self.assertNotContains(response, "More posts")
         tutor.is_published = False
         tutor.save()
         item.status = "CLOSED"
         item.save()
-        self.assertTrue(all(post.get("demo") for post in self.client.get("/").context["posts"]))
+        self.assertEqual(len(self.client.get("/").context["posts"]), 0)
 
     def test_my_posts_only_shows_the_signed_in_members_live_posts(self):
         teacher, tutor = self.make_tutor()

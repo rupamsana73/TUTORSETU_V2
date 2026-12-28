@@ -18,10 +18,29 @@
                 nonce: form.elements.nonce.value,
                 ux_mode: 'popup',
                 auto_select: false,
-                callback(response) {
+                async callback(response) {
                     if (!response.credential) return unavailable();
-                    form.elements.credential.value = response.credential;
-                    form.submit();
+                    if (form.dataset.busy) return;
+                    form.dataset.busy = '1';
+                    slot.replaceChildren();
+                    status.hidden = false;
+                    status.textContent = 'Checking your Google account…';
+                    try {
+                        const body = new FormData(form);
+                        body.set('credential', response.credential);
+                        const result = await fetch(form.action, {
+                            method: 'POST', body, mode: 'same-origin', redirect: 'error',
+                            headers: {'X-TutorSetu-Popup': '1'}
+                        });
+                        if (!result.ok) throw new Error();
+                        const {location: path} = await result.json();
+                        if (typeof path !== 'string' || !path.startsWith('/')) throw new Error();
+                        const target = new URL(path, location.origin);
+                        if (target.origin !== location.origin) throw new Error();
+                        location.assign(target.href);
+                    } catch {
+                        status.textContent = 'Could not complete Google sign-in. Refresh the page and try again.';
+                    }
                 }
             });
             google.accounts.id.renderButton(slot, {

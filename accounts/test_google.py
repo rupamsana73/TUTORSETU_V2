@@ -8,14 +8,14 @@ from .tests import BaseAccountsTest
 
 @override_settings(GOOGLE_CLIENT_ID="test.apps.googleusercontent.com")
 class GoogleTests(BaseAccountsTest):
-    def google(self, email="learner@gmail.com", page="/login/", **extra):
+    def google(self, email="learner@gmail.com", page="/login/", popup=False, **extra):
         nonce = self.client.get(page).context["google_nonce"]
         claims = dict(sub="subject-1", name="Learner", email=email, email_verified=True, nonce=nonce)
         claims.update(extra)
         with patch("accounts.google_login.id_token.verify_oauth2_token", return_value=claims) as check:
             response = self.client.post("/auth/google/", {
                 "credential": "sample", "nonce": nonce, "link": "yes" if page == "/settings/" else "",
-            })
+            }, headers={"X-TutorSetu-Popup": "1"} if popup else {})
             self.assertEqual(check.call_args.kwargs["audience"], "test.apps.googleusercontent.com")
         return response
 
@@ -88,3 +88,20 @@ class GoogleTests(BaseAccountsTest):
                                  "/login/")
             self.assertEqual(check.call_count, 1)
         self.assertNotIn("google_signup", self.client.session)
+
+    def test_direct_visit_and_popup_resume(self):
+        with patch("accounts.google_login.id_token.verify_oauth2_token") as verify:
+            for visit in (self.client.head, self.client.get):
+                self.assertEqual(visit("/auth/google/?credential=ignored&next=/admin/").url, "/login/")
+            verify.assert_not_called()
+        self.assertEqual(self.google(popup=True).json(), {"location": "/auth/google/choose/"})
+        self.assertRedirects(self.client.get("/auth/google/"), "/auth/google/choose/")
+        self.assertEqual(self.client.put("/auth/google/").status_code, 405)
+
+    def test_popup_login(self):
+        user = self.make_user("learner@gmail.com", "STUDENT", email_verified=True)
+        GoogleIdentity.objects.create(subject="subject-1", user=user)
+        self.assertEqual(self.google(popup=True, email_verified=False).json(), {"location": "/login/"})
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(self.google(popup=True).json(), {"location": "/student/dashboard/"})
+        self.assertEqual(self.client.get("/auth/google/").url, "/student/dashboard/")

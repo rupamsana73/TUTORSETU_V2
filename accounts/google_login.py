@@ -8,12 +8,12 @@ from django.contrib.auth import login
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods
 from django_ratelimit.decorators import ratelimit
 from google.auth.exceptions import GoogleAuthError
 from google.auth.transport.requests import Request
@@ -70,12 +70,28 @@ def sign_in(request, user, target):
 
 
 @never_cache
-@require_POST
+@require_http_methods(["GET", "HEAD", "POST"])
 @sensitive_post_parameters("credential")
 @ratelimit(key="ip", rate="30/15m", method="POST", block=True)
 def authenticate(request):
     if not settings.GOOGLE_CLIENT_ID:
         raise Http404
+    # A browser revisit can resume a verified session, never submit credentials.
+    if request.method != "POST":
+        if request.user.is_authenticated:
+            return redirect(request.user.dashboard_url_name())
+        if request.session.get("google_signup", {}).get("until", 0) > time.time():
+            return redirect("accounts:google_choose")
+        return redirect("accounts:login")
+
+    response = _verify_popup(request)
+    if request.headers.get("X-TutorSetu-Popup") == "1":
+        return JsonResponse({"location": response.url})
+    return response
+
+
+@sensitive_post_parameters("credential")
+def _verify_popup(request):
     token = request.POST.get("credential", "")
     nonce = request.POST.get("nonce", "")
     nonces = request.session.get("google_nonces", {})

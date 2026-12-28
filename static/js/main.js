@@ -58,7 +58,7 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
 
 // Avoid duplicate account submissions on a slow connection.
 if (location.pathname === "/login/" || location.pathname.startsWith("/register/")) {
-    const form = document.querySelector("main form[method=post]");
+    const form = document.querySelector("main form[method=post]:not([data-google-login])");
     const submit = form?.querySelector("button[type=submit]");
     if (submit) {
         form.addEventListener("submit", event => {

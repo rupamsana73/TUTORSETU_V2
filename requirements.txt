@@ -13,3 +13,4 @@ psycopg[binary]>=3.1; python_version>="3.8"
 django-storages[s3]>=1.14.6,<2
 django-anymail>=15,<16
 requests>=2.32,<3
+google-auth[requests]>=2.38,<3

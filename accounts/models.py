@@ -124,3 +124,8 @@ class User(AbstractBaseUser, PermissionsMixin):
             UserRole.PARENT: "parents:dashboard",
             UserRole.TUTOR: "tutors:dashboard",
         }.get(self.role, "core:home")
+
+
+class GoogleIdentity(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="google_identity")
+    subject = models.CharField(max_length=255, unique=True)

@@ -4,6 +4,8 @@
 <div class="container py-5" style="max-width: 520px;">
     <div class="ts-card p-4">
         <h1 class="h4 fw-bold text-center mb-3">Create your account</h1>
+        {% if google_role %}<p class="small text-center">Complete your {{ google_role }} profile with Google.</p>{% endif %}
+        {% include "accounts/google_button.html" %}
         <form method="post" novalidate>
             {% csrf_token %}
             {% for field in form %}

@@ -22,15 +22,21 @@ class SecurityHeadersMiddleware:
             "Permissions-Policy",
             "camera=(), microphone=(), geolocation=()",
         )
+        popup = getattr(request, "google_popup", False)
+        if popup or request.path.startswith("/auth/google/"):
+            response["Cache-Control"] = "private, no-store"
+        if popup:
+            response["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
         if not settings.DEBUG:
+            gis = " https://accounts.google.com/gsi/" if popup else ""
             response.headers.setdefault(
                 "Content-Security-Policy",
                 "default-src 'self'; "
                 "img-src 'self' data: https:; "
-                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-                "script-src 'self' https://cdn.jsdelivr.net; "
+                f"style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net{gis + 'style' if popup else ''}; "
+                f"script-src 'self' https://cdn.jsdelivr.net{gis + 'client' if popup else ''}; "
                 "font-src 'self' https://cdn.jsdelivr.net; "
-                "connect-src 'self'; frame-ancestors 'none'",
+                f"connect-src 'self'{gis}; frame-src 'self'{gis}; frame-ancestors 'none'",
             )
         if (getattr(request, "user", None) and request.user.is_authenticated) or request.path.startswith(
             ("/admin/", "/reset-password/", "/admin-invite/", "/verify-email/", "/messages/")

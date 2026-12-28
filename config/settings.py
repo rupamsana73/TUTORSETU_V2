@@ -109,6 +109,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site_context",
+                "accounts.google_login.button_context",
                 "notifications.context_processors.notification_context",
             ],
         },
@@ -373,3 +374,5 @@ if TUTOR_FILES_URL or TUTOR_FILES_KEY:
 TUTORSETU_RELAY_TOKEN = env("TUTORSETU_RELAY_TOKEN").strip()
 if TUTORSETU_RELAY_TOKEN and not env("BREVO_API_KEY"):
     EMAIL_BACKEND = "accounts.relay.EmailBackend"
+
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID").strip()

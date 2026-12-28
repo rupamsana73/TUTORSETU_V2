@@ -1,0 +1,15 @@
+{% load static %}
+{% if google_client %}
+<form class="my-3 text-center" data-google-login data-client="{{ google_client }}" method="post" action="{% url 'accounts:google_auth' %}">
+    {% csrf_token %}
+    <input type="hidden" name="nonce" value="{{ google_nonce }}">
+    <input type="hidden" name="credential">
+    {% if next and next|slice:":6" != "/admin" %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <input type="hidden" name="role" value="{{ request.resolver_match.kwargs.role }}">
+    {% if user.is_authenticated %}<input type="hidden" name="link" value="yes">{% endif %}
+    <div class="d-flex justify-content-center" data-google-button></div>
+    <small class="text-muted-ts" data-google-status aria-live="polite">Loading Google sign-in…</small>
+    {% if not user.is_authenticated %}<div class="small text-muted-ts mt-3">or</div>{% endif %}
+</form>
+<script src="{% static 'js/google-login.js' %}" defer></script>
+{% endif %}

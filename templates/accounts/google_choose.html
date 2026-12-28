@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Choose your role | TutorSetu{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 510px;">
+  <div class="ts-card p-4 text-center">
+    <h1 class="h4 fw-bold">How will you use TutorSetu?</h1>
+    <p class="small text-break">{{ email }} · Google email verified</p>
+    <div class="d-grid gap-3">
+      <a class="btn btn-ts-primary" href="{% url 'accounts:google_finish' 'student' %}">I'm a Student</a>
+      <a class="btn btn-ts-outline" href="{% url 'accounts:google_finish' 'parent' %}">I'm a Parent</a>
+      <a class="btn btn-ts-outline" href="{% url 'accounts:google_finish' 'tutor' %}">I'm a Tutor</a>
+      <a href="{% url 'accounts:login' %}">Use another account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

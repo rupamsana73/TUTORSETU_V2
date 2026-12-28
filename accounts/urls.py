@@ -2,11 +2,14 @@ from .invitations import admin_setup
 from django.contrib.auth.views import PasswordResetDoneView
 from django.urls import path
 
-from . import views
+from . import google_login, views
 
 app_name = "accounts"
 
 urlpatterns = [
+    path("auth/google/", google_login.authenticate, name="google_auth"),
+    path("auth/google/choose/", google_login.finish, name="google_choose"),
+    path("auth/google/finish/<str:role>/", google_login.finish, name="google_finish"),
     path("admin-invite/", admin_setup, name="admin_setup"),
     path("login/", views.RateLimitedLoginView.as_view(), name="login"),
     path("logout/", views.logout_view, name="logout"),

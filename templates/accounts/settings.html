@@ -17,7 +17,13 @@
     </div>
     <div class="ts-card p-4 mb-3">
         <h2 class="h6 fw-bold">Security</h2>
-        <a class="btn btn-ts-outline btn-sm" href="{% url 'accounts:change_password' %}">Change Password</a>
+        {% if user.google_identity %}
+            <p class="small">Google sign-in connected</p>
+        {% elif google_client and user.email_verified %}
+            <p class="small">Connect the Google account with the same email to sign in next time.</p>
+            {% include "accounts/google_button.html" %}
+        {% endif %}
+        {% if user.has_usable_password %}<a class="btn btn-ts-outline btn-sm" href="{% url 'accounts:change_password' %}">Change Password</a>{% endif %}
     </div>
     <div class="ts-card p-4 border-danger">
         <h2 class="h6 fw-bold text-danger">Danger Zone</h2>

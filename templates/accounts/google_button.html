@@ -3,7 +3,6 @@
 <form class="my-3 text-center" data-google-login data-client="{{ google_client }}" method="post" action="{% url 'accounts:google_auth' %}">
     {% csrf_token %}
     <input type="hidden" name="nonce" value="{{ google_nonce }}">
-    {% if next and next|slice:":6" != "/admin" %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     <input type="hidden" name="role" value="{{ request.resolver_match.kwargs.role }}">
     {% if user.is_authenticated %}<input type="hidden" name="link" value="yes">{% endif %}
     <div class="d-flex justify-content-center" data-google-button></div>

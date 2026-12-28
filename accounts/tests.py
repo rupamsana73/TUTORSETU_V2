@@ -316,7 +316,15 @@ class SharedNetworkLoginTests(BaseAccountsTest):
             result = Client().post(url, {"username": account.email, "password": "Passw0rd!23"},
                                    follow=True, **address)
             self.assertEqual(result.status_code, 200)
-            self.assertEqual(result.request["PATH_INFO"], reverse(account.dashboard_url_name()))
+            self.assertEqual(result.request["PATH_INFO"], reverse("core:home"))
+
+    def test_member_login_goes_home_even_with_next(self):
+        user = self.make_user("member@example.org", UserRole.STUDENT)
+        result = self.client.post("/login/?next=/community/", {
+            "username": user.email, "password": "Passw0rd!23",
+        })
+        self.assertRedirects(result, "/")
+        self.assertRedirects(self.client.get("/post-login/"), "/")
 
     def test_network_limit_still_blocks_many_different_addresses(self):
         from core.ratelimits import RATE_LIMITS

@@ -169,5 +169,5 @@ class DeviceRecoveryTests(BaseAccountsTest):
         self.assertContains(result, user.email)
         self.assertFalse(desktop.get("/login/").wsgi_request.user.is_authenticated)
         result = desktop.post("/login/", {"username": user.email, "password": password}, follow=True)
-        self.assertEqual(result.request["PATH_INFO"], "/student/dashboard/")
+        self.assertEqual(result.request["PATH_INFO"], "/")
         self.assertEqual(result.status_code, 200)

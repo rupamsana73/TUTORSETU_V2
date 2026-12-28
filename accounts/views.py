@@ -44,7 +44,7 @@ class RateLimitedLoginView(LoginView):
     def get_success_url(self):
         if self.request.user.is_authenticated and self.request.user.is_platform_admin:
             return reverse("manage:dashboard")
-        return super().get_success_url()
+        return reverse("core:home")
 
     def get_initial(self):
         initial = super().get_initial()
@@ -100,7 +100,7 @@ def logout_view(request):
 
 @login_required
 def post_login_redirect(request):
-    return redirect(request.user.dashboard_url_name())
+    return redirect("manage:dashboard" if request.user.is_platform_admin else "core:home")
 
 
 REGISTRATION_FORMS = {

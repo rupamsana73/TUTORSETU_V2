@@ -14,7 +14,7 @@ class GoogleTests(BaseAccountsTest):
         claims.update(extra)
         with patch("accounts.google_login.id_token.verify_oauth2_token", return_value=claims) as check:
             response = self.client.post("/auth/google/", {
-                "credential": "sample", "nonce": nonce, "link": "yes" if page == "/settings/" else "",
+                "credential": "sample", "next": "/community/", "nonce": nonce, "link": "yes" if page == "/settings/" else "",
             }, headers={"X-TutorSetu-Popup": "1"} if popup else {})
             self.assertEqual(check.call_args.kwargs["audience"], "test.apps.googleusercontent.com")
         return response
@@ -32,7 +32,7 @@ class GoogleTests(BaseAccountsTest):
         self.assertTrue(u.email_verified and u.is_student)
         self.assertEqual(u.email, "learner@gmail.com")
         self.client.logout()
-        self.assertRedirects(self.google(), "/student/dashboard/")
+        self.assertRedirects(self.google(), "/")
 
     def test_roles(self):
         for role, fields in [("parent", dict(location=self.location.pk)),
@@ -53,7 +53,7 @@ class GoogleTests(BaseAccountsTest):
         self.google(page="/settings/")
         self.assertTrue(GoogleIdentity.objects.filter(user=user).exists())
         self.client.logout()
-        self.assertEqual(self.google().url, "/student/dashboard/")
+        self.assertEqual(self.google().url, "/")
         self.client.logout()
         user.status = "SUSPENDED"
         user.save()
@@ -103,5 +103,5 @@ class GoogleTests(BaseAccountsTest):
         GoogleIdentity.objects.create(subject="subject-1", user=user)
         self.assertEqual(self.google(popup=True, email_verified=False).json(), {"location": "/login/"})
         self.assertNotIn("_auth_user_id", self.client.session)
-        self.assertEqual(self.google(popup=True).json(), {"location": "/student/dashboard/"})
-        self.assertEqual(self.client.get("/auth/google/").url, "/student/dashboard/")
+        self.assertEqual(self.google(popup=True).json(), {"location": "/"})
+        self.assertEqual(self.client.get("/auth/google/").url, "/")

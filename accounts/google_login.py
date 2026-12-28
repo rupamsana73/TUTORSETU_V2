@@ -10,7 +10,6 @@ from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
@@ -58,15 +57,12 @@ class GoogleRequest(Request):
         return super().__call__(*args, **kwargs)
 
 
-def sign_in(request, user, target):
+def sign_in(request, user, *, onboarding=False):
     request.session.pop("google_signup", None)
     request.session.pop("google_nonces", None)
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     audit(request, "GOOGLE_LOGIN", target=user.email, user=user)
-    if target.startswith("/") and not target.startswith("//") and not target.startswith("/admin") and url_has_allowed_host_and_scheme(
-            target, allowed_hosts=set(), require_https=True):
-        return redirect(target)
-    return redirect(user.dashboard_url_name())
+    return redirect(user.dashboard_url_name() if onboarding else "core:home")
 
 
 @never_cache
@@ -79,7 +75,7 @@ def authenticate(request):
     # A browser revisit can resume a verified session, never submit credentials.
     if request.method != "POST":
         if request.user.is_authenticated:
-            return redirect(request.user.dashboard_url_name())
+            return redirect("manage:dashboard" if request.user.is_platform_admin else "core:home")
         if request.session.get("google_signup", {}).get("until", 0) > time.time():
             return redirect("accounts:google_choose")
         return redirect("accounts:login")
@@ -125,19 +121,18 @@ def _verify_popup(request):
             return fail(request, "This account is already linked.")
         messages.success(request, "Google sign-in is connected.")
         return redirect("accounts:settings")
-    target = request.POST.get("next", "")[:512]
     identity = GoogleIdentity.objects.select_related("user").filter(subject=subject).first()
     if identity:
         user = identity.user
         if not eligible(user) or user.email.lower() != email or not user.email_verified:
             return fail(request, "Please use your TutorSetu password or contact support.")
-        return sign_in(request, user, target)
+        return sign_in(request, user)
     if User.objects.filter(email__iexact=email).exists():
         return fail(request, "Use your existing password first. Eligible members can connect Google in Account Settings.")
     request.session.cycle_key()
     request.session["google_signup"] = {
         "email": email, "subject": subject, "name": str(claims.get("name", ""))[:150],
-        "until": int(time.time()) + 600, "next": target,
+        "until": int(time.time()) + 600,
     }
     role = request.POST.get("role", "")
     if role in REGISTRATION_FORMS:
@@ -181,5 +176,5 @@ def finish(request, role=None):
         except (IntegrityError, EmailAlreadyRegistered):
             request.session.pop("google_signup", None)
             return fail(request, "Unable to create this account. Please sign in again.")
-        return sign_in(request, user, pending["next"])
+        return sign_in(request, user, onboarding=True)
     return render(request, template, {"form": form, "google_role": role.title()})

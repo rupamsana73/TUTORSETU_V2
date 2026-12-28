@@ -162,7 +162,7 @@ All protected endpoints require session authentication; errors use a consistent 
 
 ## Security & Rate Limiting
 
-- Login: 5 attempts / 15 min per IP (web) and scoped `auth` throttle (API)
+- Web login allows 5 attempts per email and 30 per server-visible IP every 15 minutes. The API uses the scoped `auth` throttle.
 - Registration: 5 / hour / IP · Password reset: 5 / hour / IP (and the response never reveals whether an email exists)
 - Messaging, enquiries, reviews, tutor applications, reports, uploads: scoped, env-configurable limits
 - Generic auth error messages; no account-enumeration

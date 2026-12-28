@@ -7,6 +7,7 @@ import os
 
 RATE_LIMITS = {
     "login": os.environ.get("RATE_LIMIT_LOGIN", "5/15m"),
+    "login_network": os.environ.get("RATE_LIMIT_LOGIN_NETWORK", "30/15m"),
     "register": os.environ.get("RATE_LIMIT_REGISTER", "5/h"),
     "password_reset": os.environ.get("RATE_LIMIT_PASSWORD_RESET", "5/h"),
     "verify_email": os.environ.get("RATE_LIMIT_VERIFY_EMAIL", "5/h"),

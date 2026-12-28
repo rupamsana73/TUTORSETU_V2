@@ -44,15 +44,21 @@ class RateLimitedLoginView(LoginView):
 
     def get_initial(self):
         initial = super().get_initial()
-        if self.admin_login and self.request.method == "GET":
-            email = self.request.session.pop("reset_admin_email", None)
+        if self.request.method == "GET":
+            email = self.request.session.pop("reset_login_email", None)
             if email:
                 initial["username"] = email
         return initial
 
     def post(self, request, *args, **kwargs):
-        usage = get_usage(request, group="accounts.views.RateLimitedLoginView.post",
-                          key="ip", rate=RATE_LIMITS["login"], method="POST", increment=True)
+        # Proxy addresses may represent many browsers. Cap total requests first,
+        # then enforce the tighter limit across devices for each email.
+        usage = get_usage(request, group="login.network", key="ip",
+                          rate=RATE_LIMITS["login_network"], method="POST", increment=True)
+        if not usage or not usage["should_limit"]:
+            email = request.POST.get("username", "").strip().casefold()[:320]
+            usage = get_usage(request, group="login.email", key=lambda group, req: email,
+                              rate=RATE_LIMITS["login"], method="POST", increment=True)
         if usage and usage["should_limit"]:
             # Windows include their last second. Never run authentication when limited.
             wait = usage["time_left"] + 1 if usage["time_left"] >= 0 else 60
@@ -212,8 +218,8 @@ class RateLimitedPasswordResetConfirmView(PasswordResetConfirmView):
                 return self.render_to_response(self.get_context_data())
             self.user = form.user = current
             response = super().form_valid(form)
+        self.request.session["reset_login_email"] = current.email
         if current.is_platform_admin:
-            self.request.session["reset_admin_email"] = current.email
             response = redirect(reverse("accounts:login") + "?next=" + reverse("manage:dashboard"))
         notify_password_changed(current)
         messages.success(self.request, "Your password has been reset. Please log in.")

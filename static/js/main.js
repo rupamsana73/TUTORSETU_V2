@@ -56,8 +56,8 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
     document.querySelectorAll("[data-rise]").forEach(section => observer.observe(section));
 }
 
-// Prevent a second click while the browser submits a registration.
-if (location.pathname.startsWith("/register/")) {
+// Avoid duplicate account submissions on a slow connection.
+if (location.pathname === "/login/" || location.pathname.startsWith("/register/")) {
     const form = document.querySelector("main form[method=post]");
     const submit = form?.querySelector("button[type=submit]");
     if (submit) {

@@ -261,7 +261,7 @@ class RateLimitTests(TestCase):
         for i in range(7):
             response = self.client.post(
                 reverse("accounts:login"),
-                {"username": f"brute{i}@example.com", "password": "wrongpass1"},
+                {"username": "brute@example.com", "password": "wrongpass1"},
                 REMOTE_ADDR="10.9.9.9",
             )
             codes.append(response.status_code)
@@ -272,7 +272,7 @@ class RateLimitTests(TestCase):
         self.assertNotContains(response, "wrongpass1", status_code=429)
         self.assertTrue(1 <= int(response["Retry-After"]) <= 901)
         admin_url = "/login/?next=/admin/dashboard/"
-        response = self.client.post(admin_url, {}, REMOTE_ADDR="10.9.9.9")
+        response = self.client.post(admin_url, {"username": " BRUTE@example.com "}, REMOTE_ADDR="10.9.9.9")
         self.assertContains(response, admin_url, status_code=429)
         self.assertEqual(self.client.get(admin_url, REMOTE_ADDR="10.9.9.9").status_code, 200)
 
@@ -297,3 +297,31 @@ class RateLimitTests(TestCase):
             )
             codes.append(response.status_code)
         self.assertIn(403, codes)  # limit 5/hour/IP must eventually block
+
+
+@override_settings(RATELIMIT_ENABLE=True)
+class SharedNetworkLoginTests(BaseAccountsTest):
+    def test_separate_accounts_can_sign_in_from_one_network(self):
+        from django.core.cache import cache
+        cache.clear()
+        address = {"REMOTE_ADDR": "10.8.6.7"}
+        url = reverse("accounts:login")
+        for _ in range(5):
+            self.client.post(url, {"username": "someone@example.org", "password": "bad"}, **address)
+        tutor, _ = self.make_tutor()
+        parent = self.make_user("parent@example.org", UserRole.PARENT)
+        ParentProfile.objects.create(user=parent)
+        student = self.make_user("student@example.org", UserRole.STUDENT)
+        for account in (tutor, parent, student):
+            result = Client().post(url, {"username": account.email, "password": "Passw0rd!23"},
+                                   follow=True, **address)
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.request["PATH_INFO"], reverse(account.dashboard_url_name()))
+
+    def test_network_limit_still_blocks_many_different_addresses(self):
+        from core.ratelimits import RATE_LIMITS
+        with patch.dict(RATE_LIMITS, login_network="2/15m"):
+            for i, expected in enumerate((200, 200, 429)):
+                result = self.client.post("/login/", {"username": f"test{i}@example.org"},
+                                          REMOTE_ADDR="10.4.6.8")
+                self.assertEqual(result.status_code, expected)

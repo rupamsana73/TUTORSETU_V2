@@ -151,3 +151,23 @@ class RecoveryTests(BaseAccountsTest):
         send.assert_called_once()
         user.refresh_from_db()
         self.assertTrue(user.check_password(new))
+
+@override_settings(PUBLIC_ORIGIN="https://example.org")
+class DeviceRecoveryTests(BaseAccountsTest):
+    def test_phone_reset_then_desktop_login(self):
+        from django.test import Client
+        user = self.make_user("mobile@example.org", "STUDENT")
+        desktop = Client()
+        desktop.force_login(user)
+        self.client.post("/forgot-password/", {"email": user.email})
+        path = urlparse(next(line for line in mail.outbox[0].body.splitlines()
+                             if line.startswith("https://"))).path
+        target = self.client.get(path).url
+        password = "Oak-Mango!29187"
+        result = self.client.post(target, {"new_password1": password, "new_password2": password},
+                                  follow=True)
+        self.assertContains(result, user.email)
+        self.assertFalse(desktop.get("/login/").wsgi_request.user.is_authenticated)
+        result = desktop.post("/login/", {"username": user.email, "password": password}, follow=True)
+        self.assertEqual(result.request["PATH_INFO"], "/student/dashboard/")
+        self.assertEqual(result.status_code, 200)

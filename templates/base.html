@@ -18,6 +18,11 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
+    {% if request.method == "GET" %}
+        {% if request.path == "/" or request.path == "/login/" and not request.GET or request.path == "/register/" %}
+            {% include "partials/welcome.html" %}
+        {% endif %}
+    {% endif %}
     <a class="visually-hidden-focusable btn btn-primary position-absolute" href="#main-content">Skip to content</a>
 
     <!-- Desktop + mobile top navbar -->

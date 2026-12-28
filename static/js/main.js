@@ -79,3 +79,35 @@ document.querySelectorAll("[data-password-toggle]").forEach(function (label) {
         field.type = toggle.checked ? "text" : "password";
     });
 });
+
+// Show the welcome once per tab without blocking navigation or form submission.
+(() => {
+    const intro = document.querySelector('.ts-intro');
+    if (!intro) return;
+    const key = 'tutorsetu.welcome.v1';
+    try {
+        if (sessionStorage.getItem(key) || location.hash || window.scrollY ||
+            navigator.userActivation?.hasBeenActive || !matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+            intro.remove();
+            return;
+        }
+        sessionStorage.setItem(key, '1');
+    } catch {
+        intro.remove();
+        return;
+    }
+    function dismiss() {
+        clearTimeout(fallback);
+        intro.remove();
+        document.removeEventListener('keydown', dismiss);
+        window.removeEventListener('pagehide', dismiss);
+    }
+    const fallback = setTimeout(dismiss, 2000);
+    intro.addEventListener('pointerdown', dismiss);
+    intro.addEventListener('animationend', event => {
+        if (event.target === intro) dismiss();
+    });
+    document.addEventListener('keydown', dismiss);
+    window.addEventListener('pagehide', dismiss);
+    intro.hidden = false;
+})();

@@ -12,7 +12,7 @@
                 <input type="text" name="setting__{{ s.key }}" value="{{ s.value }}" class="form-control">
             </div>
         {% empty %}
-            <p class="small text-muted-ts">No settings configured yet. Add them via Django admin (Platform Settings).</p>
+            <p class="small text-muted-ts">No settings configured yet.</p>
         {% endfor %}
         {% if settings_list %}<button class="btn btn-ts-primary" type="submit">Save Settings</button>{% endif %}
     </form>

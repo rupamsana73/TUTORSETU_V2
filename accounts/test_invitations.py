@@ -109,3 +109,17 @@ class InvitationTests(TestCase):
         User.objects.create_user(self.email, "AdminPass729!", role="ADMIN", _allow_admin=True)
         result = self.client.post("/login/", {"username": self.email, "password": "AdminPass729!"})
         self.assertRedirects(result, "/admin/dashboard/")
+
+    @override_settings(DEBUG=False)
+    def test_builtin_django_admin_is_not_mounted(self):
+        staff = User.objects.create_superuser("staff@example.org", "AdminPass729!")
+        for signed_in in (False, True):
+            if signed_in:
+                self.client.force_login(staff)
+            for path in ("/admin", "/admin/", "/admin/login/", "/admin/login/?next=/admin/",
+                         "/admin/accounts/user/", "/admin/logout/"):
+                with self.subTest(path=path, signed_in=signed_in):
+                    response = self.client.get(path)
+                    self.assertContains(response, "Page not found", status_code=404)
+                    self.assertNotContains(response, "Django administration", status_code=404)
+        self.assertNotContains(self.client.get("/admin/dashboard/"), "Django Admin")

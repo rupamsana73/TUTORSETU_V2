@@ -1,5 +1,4 @@
-"""Custom platform management URLs, mounted under /admin/ BEFORE admin.site.urls
-so /admin/dashboard/ etc. resolve to these views while /admin/ retains Django admin."""
+"""Role-protected TutorSetu management views."""
 from django.urls import path
 
 from . import manage_views

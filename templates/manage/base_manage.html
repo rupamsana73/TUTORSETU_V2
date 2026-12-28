@@ -28,8 +28,6 @@
             <a href="{% url 'manage:notifications' %}">Notifications</a>
             <a href="{% url 'manage:audit_logs' %}">Audit Logs</a>
             <a href="{% url 'manage:settings' %}">Settings</a>
-            {% if user.is_staff %}<div class="nav-section">Django</div>
-            <a href="/admin/" class="small">Django Admin ↗</a>{% endif %}
         </aside>
         <main class="col-lg-10 col-md-9 py-4 px-md-4">
             {% block manage_content %}{% endblock %}

@@ -1,15 +1,13 @@
 """TutorSetu root URL configuration."""
 from django.conf import settings
 from django.conf.urls.static import static
-from django.contrib import admin
 from django.http import HttpResponseNotFound, JsonResponse
 from django.urls import include, path
 
 urlpatterns = [
     path("healthz/", lambda request: JsonResponse({"status": "ok"})),
-    # Custom platform management dashboard takes precedence for /admin/dashboard etc.
+    # Only expose TutorSetu management views. Leave the built-in Django admin unmounted.
     path("admin/", include("core.admin_urls")),
-    path("admin/", admin.site.urls),
     path("", include("core.urls")),
     path("", include("accounts.urls")),
     path("", include("students.urls")),

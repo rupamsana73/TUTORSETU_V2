@@ -7,6 +7,7 @@
         <p class="small mb-1"><strong>Name:</strong> {{ user.full_name }}</p>
         <p class="small mb-1"><strong>Email:</strong> {{ user.email }}</p>
         <p class="small mb-0"><strong>Location:</strong> {{ profile.location|default:"Not set" }}</p>
+        {% include "partials/profile_area.html" %}
     </div>
     <a class="btn btn-ts-outline btn-sm mt-3" href="{% url 'accounts:settings' %}">Account settings</a>
 </div>

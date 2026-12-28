@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import tutor_required
 from core.models import Board, ClassLevel, Subject
-from locations.models import Location
+from locations.search import in_coverage, scope
 from reviews.models import Review, ReviewStatus
 
 from .forms import (
@@ -41,6 +41,9 @@ def tutor_list(request):
         .prefetch_related("verifications", "subjects", "classes", "boards", "badges")
     )
 
+    places, filters = scope(request.GET)
+    if places is not None:
+        qs = in_coverage(qs, places)
     prefs_kwargs = {}
     if form.is_valid():
         cd = form.cleaned_data
@@ -121,7 +124,7 @@ def tutor_list(request):
         "tutors": tutors_page,
         "matches": matches,
         "weekdays": Weekday.choices,
-        "search_meta": _search_meta(request),
+        **filters, "search_meta": _search_meta(request),
         "meta_title": "Find Tutors in Kolkata & Howrah | TutorSetu",
         "meta_description": "Search verified local and online tutors by subject, class, board, budget and location across Kolkata and Howrah.",
     }
@@ -133,7 +136,7 @@ def _search_meta(request):
         "subjects": Subject.objects.filter(is_active=True, is_deleted=False),
         "classes": ClassLevel.objects.filter(is_active=True, is_deleted=False),
         "boards": Board.objects.filter(is_active=True, is_deleted=False),
-        "locations": Location.objects.filter(is_active=True, is_deleted=False),
+
     }
 
 

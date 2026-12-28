@@ -2,16 +2,27 @@
 {% block content %}
 <div class="container py-5">
     <h1 class="fw-bold mb-4">Tutoring Locations</h1>
+    <form class="row g-2 align-items-end mb-4" method="get">
+        {% include "partials/area_filter.html" with horizontal=True %}
+        <div class="col-auto"><button class="btn btn-ts-primary">Search</button></div>
+    </form>
+    <p>{{ locations.paginator.count }} locations · <a href="{% url 'core:locations' %}">Clear filters</a></p>
     {% regroup locations by city as cities %}
     {% for city in cities %}
         <h2 class="h5 fw-bold">{{ city.grouper }}</h2>
         <div class="d-flex flex-wrap gap-2 mb-4">
             {% for location in city.list %}
-                <a class="subject-chip text-decoration-none" href="{% url 'core:location_detail' slug=location.slug %}"><i class="bi bi-geo-alt"></i> {{ location.area }}</a>
+                <a class="subject-chip text-decoration-none" href="{% url 'core:location_detail' slug=location.slug %}"><i class="bi bi-geo-alt"></i> {{ location.area }} · {{ location.pincode }}</a>
             {% endfor %}
         </div>
     {% empty %}
         <div class="empty-state ts-card"><i class="bi bi-geo"></i><p class="mt-2">Locations will appear here soon.</p></div>
     {% endfor %}
+    {% if locations.has_previous %}<a href="{% querystring page=locations.previous_page_number %}">Previous</a>{% endif %}
+    Page {{ locations.number }} of {{ locations.paginator.num_pages }}
+    {% if locations.has_next %}<a href="{% querystring page=locations.next_page_number %}">Next</a>{% endif %}
+    <p class="small text-muted mt-4">Adapted from the Department of Posts, Government of India,
+    <a href="https://data.gov.in/catalog/all-india-pincode-directory-through-webservice">All India Pincode Directory</a>
+    under the <a href="https://data.gov.in/Godl">Government Open Data License – India</a>. Coverage and distances are approximate.</p>
 </div>
 {% endblock %}

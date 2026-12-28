@@ -33,13 +33,7 @@
                         {% for b in search_meta.boards %}<option value="{{ b.id }}" {% if form.board.value == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
                     </select>
                 </div>
-                <div class="mb-2">
-                    <label class="form-label">Location</label>
-                    <select name="location" class="form-select form-select-sm">
-                        <option value="">Any</option>
-                        {% for l in search_meta.locations %}<option value="{{ l.id }}" {% if form.location.value == l.id|stringformat:"s" %}selected{% endif %}>{{ l.area }}, {{ l.city }}</option>{% endfor %}
-                    </select>
-                </div>
+            {% include "partials/area_filter.html" %}
                 <div class="mb-2">
                     <label class="form-label">Teaching mode</label>
                     <select name="mode" class="form-select form-select-sm">

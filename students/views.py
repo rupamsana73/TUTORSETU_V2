@@ -2,6 +2,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
+from locations.profile import edit_area
 from accounts.decorators import student_or_parent_required, student_required
 from marketplace.models import Enquiry, SavedTutor, TutorRequest
 
@@ -47,4 +48,4 @@ def saved_tutors(request):
 
 @student_required
 def student_profile_view(request):
-    return render(request, "students/profile.html", {"profile": request.user.student_profile})
+    return edit_area(request, request.user.student_profile, "preferred_location", "students/profile.html")

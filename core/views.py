@@ -4,15 +4,18 @@ from django.shortcuts import get_object_or_404, render
 from core.models import Subject, SubjectCategory
 from core.feed import home_feed
 from locations.models import Location
+from locations.search import scope
+from django.core.paginator import Paginator
 from tutors.models import TeachingMode, TutorProfile, VerificationStatus
 
 
 def home(request):
+    places, filters = scope(request.GET)
     context = {
-        **home_feed(request.GET, request.user),
+        **filters, **home_feed(request.GET, request.user, places),
         "spotlight": ("mathematics", "physics", "chemistry", "biology", "english", "computer-science"),
         "popular_subjects": Subject.objects.filter(is_active=True, is_deleted=False),
-        "popular_locations": Location.objects.filter(is_active=True, is_deleted=False),
+        "popular_locations": Location.objects.filter(is_active=True, is_deleted=False).order_by("pk")[:12],
         "subject_categories": SubjectCategory.objects.all()[:8],
         "teaching_modes": TeachingMode.choices,
         "meta_title": "TutorSetu — Find the Right Tutor. Learn the Right Way.",
@@ -65,9 +68,11 @@ def subject_detail(request, slug):
 
 
 def locations(request):
-    all_locations = Location.objects.filter(is_active=True, is_deleted=False)
+    all_locations, filters = scope(request.GET)
+    if all_locations is None:
+        all_locations = Location.objects.filter(is_active=True, is_deleted=False)
     return render(request, "core/locations.html", {
-        "locations": all_locations,
+        **filters, "locations": Paginator(all_locations, 60).get_page(request.GET.get("page")),
         "meta_title": "Tutoring Locations | TutorSetu",
         "meta_description": "Find tutors across Shibpur, Howrah Maidan, Salt Lake, New Town and more.",
     })

@@ -104,7 +104,7 @@ class Step3TeachingForm(BootstrapFormMixin, forms.ModelForm):
 class Step4LocationForm(BootstrapFormMixin, forms.ModelForm):
     teaching_areas = forms.ModelMultipleChoiceField(
         queryset=Location.objects.filter(is_active=True, is_deleted=False),
-        widget=forms.CheckboxSelectMultiple, required=False,
+        widget=forms.SelectMultiple, required=False,
         label="Areas you cover for home tuition",
     )
 
@@ -114,6 +114,7 @@ class Step4LocationForm(BootstrapFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["city"].queryset = Location.objects.filter(is_active=True, is_deleted=False)
         if self.instance.pk:
             self.fields["teaching_areas"].initial = self.instance.teaching_areas.values_list(
                 "location_id", flat=True

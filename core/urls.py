@@ -1,5 +1,6 @@
 from django.urls import path
 
+from locations.search import catalog
 from . import community, views
 
 app_name = "core"
@@ -15,6 +16,7 @@ urlpatterns = [
     path("become-a-tutor/", views.become_a_tutor, name="become_a_tutor"),
     path("subjects/", views.subjects, name="subjects"),
     path("subjects/<slug:slug>/", views.subject_detail, name="subject_detail"),
+    path("locations/catalog/", catalog, name="area_catalog"),
     path("locations/", views.locations, name="locations"),
     path("locations/<slug:slug>/", views.location_detail, name="location_detail"),
 ]

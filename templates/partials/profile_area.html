@@ -1,0 +1,9 @@
+<details class="mt-3" {% if area_form.errors %}open{% endif %}>
+    <summary>Change area</summary>
+    <form method="post" class="mt-2">
+        {% csrf_token %}
+        {{ area_form.location.errors }}
+        {{ area_form.location }}
+        <button class="btn btn-ts-primary btn-sm mt-2">Save area</button>
+    </form>
+</details>

@@ -38,7 +38,7 @@ class Location(TimeStampedModel):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.area}, {self.city}"
+        return f"{self.area}, {self.city}" + (f" · {self.pincode}" if self.pincode else "")
 
 
 class TutorTeachingArea(TimeStampedModel):

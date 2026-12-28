@@ -123,7 +123,7 @@ class TutorRegistrationForm(BaseRegistrationForm):
     )
     city = forms.ModelChoiceField(
         queryset=Location.objects.filter(is_active=True, is_deleted=False),
-        widget=forms.Select(attrs={"class": "form-select"}), label="City",
+        widget=forms.Select(attrs={"class": "form-select"}), label="Area and district",
     )
     teaching_mode = forms.ChoiceField(
         choices=TeachingMode.choices, widget=forms.Select(attrs={"class": "form-select"})

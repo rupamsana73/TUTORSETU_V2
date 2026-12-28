@@ -5,6 +5,7 @@ from django.core.paginator import Paginator
 from django.urls import reverse
 
 from marketplace.models import TutorRequest
+from locations.search import in_coverage
 from tutors.models import TutorProfile
 
 EXAMPLES = (
@@ -29,7 +30,7 @@ EXAMPLES = (
 )
 
 
-def home_feed(params, viewer=None):
+def home_feed(params, viewer=None, places=None):
     tab = params.get("feed", "all")
     member = viewer and viewer.is_authenticated and viewer.role in ("STUDENT", "PARENT", "TUTOR")
     mine = tab == "mine" and member
@@ -38,6 +39,8 @@ def home_feed(params, viewer=None):
     tutors, requests = [], []
     if tab != "request" and (not mine or viewer.is_tutor):
         profiles = TutorProfile.objects.public()
+        if places is not None:
+            profiles = in_coverage(profiles, places)
         if mine:
             profiles = profiles.filter(user=viewer)
         for tutor in profiles.select_related("user", "city").prefetch_related(
@@ -54,6 +57,8 @@ def home_feed(params, viewer=None):
                 status__in=["OPEN", "RESPONDED"], is_deleted=False, poster__is_active=True,
                 poster__status="ACTIVE", poster__role__in=["STUDENT", "PARENT"]
         )
+        if places is not None:
+            open_requests = open_requests.filter(location__in=places)
         if mine:
             open_requests = open_requests.filter(poster=viewer)
         rows = open_requests.select_related("subject", "class_level", "location", "poster").order_by("-created_at", "-pk")
@@ -66,7 +71,7 @@ def home_feed(params, viewer=None):
                                  body="Open for tutor applications. See the request for lesson preferences.",
                                  url=reverse("marketplace:request_detail", args=[item.pk]), updated=item.created_at))
     for kind, name, city, subject, level, label, title, body, detail in EXAMPLES:
-        if tab in ("all", kind):
+        if places is None and tab in ("all", kind):
             (tutors if kind == "tutor" else requests).append(dict(
                 kind=kind, name=name, city=city, subject=subject, level=level, label=label,
                 title=title, body=body, detail=detail, demo=True))

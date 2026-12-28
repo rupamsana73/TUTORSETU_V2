@@ -32,9 +32,7 @@
             <label><span><i class="bi bi-book"></i> Subject</span>
                 <select name="subject"><option value="">All subjects</option>{% for s in popular_subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
             </label>
-            <label><span><i class="bi bi-geo-alt"></i> Location</span>
-                <select name="location"><option value="">All areas</option>{% for l in popular_locations %}<option value="{{ l.id }}">{{ l.area }}, {{ l.city }}</option>{% endfor %}</select>
-            </label>
+            {% include "partials/area_filter.html" %}
             <label><span><i class="bi bi-laptop"></i> Lesson type</span>
                 <select name="mode"><option value="">Any format</option>{% for value,label in teaching_modes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
             </label>

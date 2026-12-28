@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from locations.profile import edit_area
 from accounts.decorators import parent_required
 from marketplace.models import Enquiry, SavedTutor, TutorRequest
 from students.views import saved_tutors  # shared view
@@ -77,4 +78,4 @@ def child_delete(request, child_id):
 
 @parent_required
 def parent_profile_view(request):
-    return render(request, "parents/profile.html", {"profile": request.user.parent_profile})
+    return edit_area(request, request.user.parent_profile, "location", "parents/profile.html")

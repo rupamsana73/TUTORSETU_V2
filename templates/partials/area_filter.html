@@ -1,0 +1,16 @@
+<label class="{% if horizontal %}col-sm-4{% else %}d-block mb-2{% endif %} small">District
+    <select class="form-select form-select-sm" name="district">
+        <option value="">All districts</option>
+        {% for d in districts %}<option {% if d == district %}selected{% endif %}>{{ d }}</option>{% endfor %}
+    </select>
+</label>
+<label class="{% if horizontal %}col-sm-5{% else %}d-block mb-2{% endif %} small">Area or PIN
+    <input class="form-control form-control-sm" name="area" placeholder="Shibpur or 711102" value="{{ area }}" maxlength="125" autocomplete="off" data-catalog="{% url 'core:area_catalog' %}">
+</label>
+<label class="{% if horizontal %}col-sm-3{% else %}d-block mb-2{% endif %} small">Distance
+    <select class="form-select form-select-sm" name="radius">
+        <option value="">Exact area</option>
+        {% for r in radii %}<option value="{{ r }}" {% if r == radius %}selected{% endif %}>~{{ r }} km</option>{% endfor %}
+    </select>
+</label>
+{% if area_note %}<small class="text-muted d-block mb-2">{{ area_note }}</small>{% endif %}

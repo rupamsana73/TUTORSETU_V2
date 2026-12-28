@@ -1,0 +1,59 @@
+<div class="feed-stream">
+    <div class="feed-title">
+        <h1>Learning <em>feed</em></h1>
+        {% if user.is_tutor %}
+            <a href="{% url 'tutors:dashboard' %}"><i class="bi bi-pencil"></i> My profile</a>
+        {% elif user.is_platform_admin %}
+            <a href="{% url 'manage:dashboard' %}">Dashboard</a>
+        {% else %}
+            <a href="{% if user.is_parent %}{% url 'marketplace:parent_request_create' %}{% else %}{% url 'marketplace:request_create' %}{% endif %}"><i class="bi bi-plus-lg"></i> Post a request</a>
+        {% endif %}
+    </div>
+    <nav class="feed-tabs" aria-label="Filter posts">
+        <a href="?feed=all" {% if feed_tab == 'all' %}aria-current="page"{% endif %}>All posts</a>
+        <a href="?feed=tutor" {% if feed_tab == 'tutor' %}aria-current="page"{% endif %}>Tutors</a>
+        <a href="?feed=request" {% if feed_tab == 'request' %}aria-current="page"{% endif %}>Tutor requests</a>
+    </nav>
+    {% for post in posts %}
+    <article class="feed-post is-{{ post.kind }}">
+        <header>
+            <span class="feed-avatar" aria-hidden="true">{% if post.kind == "request" %}<i class="bi bi-mortarboard"></i>{% else %}{{ post.name|first|upper }}{% endif %}</span>
+            <div class="feed-author">
+                <strong>{{ post.name|default:"Tutor" }}</strong>
+                {% if post.demo %}<span class="feed-demo">Demo</span>{% endif %}
+                <div>{% if post.kind == "request" %}Tutor request{% else %}Tutor{% endif %}{% if post.city %} · {{ post.city }}{% endif %}{% if post.updated %} · {{ post.updated|date:"j M Y" }}{% endif %}</div>
+            </div>
+            <b class="feed-label">{{ post.label }}</b>
+        </header>
+        <h2>{{ post.title }}</h2>
+        <p>{{ post.body|truncatechars:220 }}</p>
+        <div class="feed-chips">
+            {% if post.subject %}<span><i class="bi bi-book"></i> {{ post.subject }}</span>{% endif %}
+            {% if post.level %}<span>{{ post.level }}</span>{% endif %}
+        </div>
+        <footer>
+            {% if post.demo %}
+            <details>
+                <summary>{% if post.kind == 'tutor' %}View sample profile{% else %}View sample request{% endif %} <i class="bi bi-chevron-down"></i></summary>
+                <p>{{ post.detail }}</p>
+                <small>This is a fictional example. Messaging is unavailable.</small>
+            </details>
+            {% else %}
+                <a href="{{ post.url }}">{% if post.kind == 'tutor' %}View tutor profile{% else %}View request{% endif %} <i class="bi bi-arrow-right"></i></a>
+            {% endif %}
+            {% if post.kind == 'tutor' %}
+                <a href="{% url 'tutors:list' %}">Find tutors <i class="bi bi-search"></i></a>
+            {% else %}
+                <a href="{% url 'marketplace:request_browse' %}">All requests <i class="bi bi-arrow-up-right"></i></a>
+            {% endif %}
+        </footer>
+    </article>
+    {% endfor %}
+    {% if posts.has_other_pages %}
+    <nav class="d-flex justify-content-center gap-3 py-3" aria-label="More posts">
+        {% if posts.has_previous %}<a href="?feed={{ feed_tab }}&amp;page={{ posts.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ posts.number }} of {{ posts.paginator.num_pages }}</span>
+        {% if posts.has_next %}<a href="?feed={{ feed_tab }}&amp;page={{ posts.next_page_number }}">More posts →</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>

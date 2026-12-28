@@ -2,19 +2,14 @@
 from django.shortcuts import get_object_or_404, render
 
 from core.models import Subject, SubjectCategory
+from core.feed import home_feed
 from locations.models import Location
 from tutors.models import TeachingMode, TutorProfile, VerificationStatus
 
 
 def home(request):
-    featured = (
-        TutorProfile.objects.public()
-        .select_related("user", "city")
-        .prefetch_related("verifications", "subjects", "classes")
-        .order_by("-verification_status", "-average_rating")[:6]
-    )
     context = {
-        "featured_tutors": featured,
+        **home_feed(request.GET),
         "spotlight": ("mathematics", "physics", "chemistry", "biology", "english", "computer-science"),
         "popular_subjects": Subject.objects.filter(is_active=True, is_deleted=False),
         "popular_locations": Location.objects.filter(is_active=True, is_deleted=False),

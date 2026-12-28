@@ -1,0 +1,63 @@
+.feed-shell{background:linear-gradient(130deg,#f7f7ef,#f2f8f4 45%,#f9faf6);padding:38px 0 52px}
+.feed-layout{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(355px,1fr);max-width:1160px;align-items:start;gap:34px}
+.feed-title,.feed-post header,.feed-post footer,.feed-tabs,.feed-chips{display:flex;align-items:center;gap:12px}
+.feed-title,.feed-post footer{justify-content:space-between}
+.feed-title h1{font:normal clamp(2.5rem,4vw,3.55rem)/1.1 Georgia,serif;letter-spacing:-.055em;margin:0}
+.feed-title em{color:#08725b}
+.feed-title a{display:flex;align-items:center;gap:7px;background:#096b57;border-radius:28px;padding:12px 18px;color:white;font-size:.88rem;font-weight:650;text-decoration:none}
+.feed-title a:hover{background:#074e42}
+.feed-tabs{gap:24px;margin:14px 0 18px;border-bottom:1px solid #d5dfd7}
+.feed-tabs a{padding:10px 2px;color:#566963;text-decoration:none;font-weight:600;font-size:.95rem;border-bottom:3px solid transparent}
+.feed-tabs a[aria-current],.feed-tabs a:hover{border-color:#08705c;color:#085844}
+.feed-post{background:white;border-radius:22px;border:1px solid #dbe6df;padding:24px 26px 18px;box-shadow:0 5px 19px #15362b06;overflow-wrap:anywhere;margin-bottom:17px}
+.feed-avatar{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;background:#d6f3e7;color:#0b624f;font:600 1.4rem Georgia,serif}
+.is-request .feed-avatar{background:#fff0d0;color:#945605}
+.feed-author{flex:1;min-width:0}
+.feed-author strong{font-size:1.05rem}
+.feed-author div{color:#5a706a;font-size:.82rem;margin-top:2px}
+.feed-demo{display:inline-block;margin-left:5px;border:1px solid #d7ded8;border-radius:6px;padding:1px 6px;vertical-align:2px;font-size:.69rem;color:#4e625b;font-weight:600}
+.feed-label{font-size:.95rem;color:#12624e;max-width:32%;text-align:right}
+.is-request .feed-label{font-size:.85rem;color:#835214}
+.landing .feed-stream .feed-post h2{font:700 1.32rem/1.35 system-ui,sans-serif;letter-spacing:-.03em;margin:18px 0 7px}
+.feed-post p{font-size:.97rem;line-height:1.65;color:#435954;margin-bottom:14px}
+.feed-chips{flex-wrap:wrap;gap:7px}
+.feed-chips span{background:#f1f6f3;border-radius:9px;color:#34594e;font-size:.8rem;font-weight:550;padding:6px 10px}
+.feed-chips i{margin-right:3px}
+.feed-post footer{border-top:1px solid #e4ebe6;padding-top:15px;margin-top:18px;align-items:start}
+.feed-post footer a,.feed-post summary{font-weight:650;text-decoration:none;color:#076551;font-size:.89rem}
+.feed-post summary{list-style:none;cursor:pointer}
+.feed-post summary::-webkit-details-marker{display:none}
+.feed-post footer a:hover,.feed-post summary:hover{text-decoration:underline}
+.feed-post footer>a:last-child{white-space:nowrap;color:#526760}
+.feed-post details[open] i{display:inline-block;transform:rotate(180deg)}
+.feed-post details p{margin:12px 0 4px;font-size:.9rem}
+.feed-post small{color:#64716b}
+.feed-tools{display:grid;gap:28px}
+.feed-tools .finder{grid-template-columns:1fr 1fr;gap:18px 14px}
+.feed-tools .finder h2,.feed-tools .finder button{grid-column:1/-1;margin:0}
+.landing .feed-tools .finder h2{font-size:1.23rem;font-weight:700}
+.feed-tools .finder label{border:none;padding:0}
+.feed-tools .finder :is(select,input){font-size:.9rem;border-bottom:1px solid #dfe8e3;padding-bottom:8px}
+.feed-tools .finder button{padding:12px}
+.feed-tools .math-board{padding:19px}
+.feed-tools .readout{font-size:.94rem}
+.feed-tools .lesson-top{font-size:.76rem}
+.landing .feed-tools .math-board h2{font-size:1.6rem}
+@media(min-width:992px) and (min-height:800px){.feed-tools{position:sticky;top:98px}}
+@media(max-width:991px){.feed-layout{grid-template-columns:minmax(0,1fr);max-width:715px;gap:8px}.feed-shell{padding-top:24px}}
+@media(max-width:550px){
+.feed-title h1{font-size:clamp(1.58rem,7.7vw,2.4rem)}
+.feed-title a{font-size:.76rem;padding:10px 12px;gap:4px}
+.feed-title{gap:5px}
+.feed-tabs{gap:18px;margin:9px 0 14px}
+.feed-tabs a,.feed-post footer a,.feed-post summary{font-size:.81rem}
+.feed-post{padding:17px 16px;border-radius:17px}
+.feed-post header{gap:9px}.feed-avatar{height:40px;width:40px}
+.feed-author strong{font-size:.95rem}.feed-author div{font-size:.74rem}
+.landing .feed-stream .feed-post h2{font-size:1.14rem}.feed-post p{font-size:.91rem}
+.feed-post footer{gap:6px}.feed-label{font-size:.85rem}
+}
+@media(prefers-reduced-motion:no-preference){
+.feed-post{animation:feed-enter .38s ease-out both}.feed-post:nth-of-type(2){animation-delay:.08s}
+@keyframes feed-enter{from{opacity:0;transform:translateY(8px)}}
+}

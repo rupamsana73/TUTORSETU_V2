@@ -1,16 +1,12 @@
 {% extends "base.html" %}
 {% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/feed.css' %}">{% endblock %}
 {% block content %}
 <div class="landing">
-<section class="intro">
-    <div class="container">
-        <div class="hero-layout">
-            <div class="story">
-                <span class="place"><i class="bi bi-geo-alt-fill"></i> Kolkata &amp; Howrah</span>
-                <h1>Find a tutor who<br><em>gets you.<svg viewBox="0 0 360 20" preserveAspectRatio="none" aria-hidden="true"><path d="M5 16Q138 -3 354 10" fill="none" stroke="#f6ac39" stroke-width="7" stroke-linecap="round"/></svg></em></h1>
-                <p>Learn at home or online. Compare subjects, fees and schedules, then request a demo class.</p>
-                <a class="mentor-link" href="{% url 'core:become_a_tutor' %}">Want to teach? <b>Become a tutor <i class="bi bi-arrow-up-right"></i></b></a>
-            </div>
+<section class="feed-shell">
+    <div class="container feed-layout">
+        {% include "core/feed.html" %}
+        <aside class="feed-tools">
             <section class="lesson" aria-label="Interactive maths lesson">
                 <div class="math-board">
                     <div class="lesson-top">
@@ -30,8 +26,9 @@
                     <noscript>sin(45°) ≈ 0.71. Enable JavaScript to move the point.</noscript>
                 </div>
             </section>
-        </div>
+
         <form class="finder" action="{% url 'tutors:list' %}" method="get" aria-label="Find a tutor">
+            <h2>Find a tutor</h2>
             <label><span><i class="bi bi-book"></i> Subject</span>
                 <select name="subject"><option value="">All subjects</option>{% for s in popular_subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
             </label>
@@ -44,6 +41,7 @@
             <label><span><i class="bi bi-wallet2"></i> Budget</span><input type="number" name="budget" min="0" placeholder="Max ₹ / hour" aria-label="Maximum rupees per hour"></label>
             <button class="btn btn-ts-primary" type="submit"><i class="bi bi-search"></i> Find tutors</button>
         </form>
+        </aside>
     </div>
 </section>
 <div class="container">
@@ -60,12 +58,6 @@
             {% endfor %}
         </div>
     </section>
-    {% if featured_tutors %}
-    <section class="band" data-rise>
-        <div class="section-row"><h2>Meet the tutors</h2><a href="{% url 'tutors:list' %}">View all <i class="bi bi-arrow-right"></i></a></div>
-        <div class="row g-3">{% for tutor in featured_tutors %}<div class="col-md-6 col-lg-4">{% include "partials/tutor_card.html" %}</div>{% endfor %}</div>
-    </section>
-    {% endif %}
     <section class="journey" data-rise>
         <h2>From search to first lesson</h2>
         <div class="steps">

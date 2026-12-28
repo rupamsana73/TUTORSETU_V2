@@ -7,13 +7,15 @@ from django_ratelimit.decorators import ratelimit
 
 from core.ratelimits import RATE_LIMITS
 from core.utils import audit
+from core.models import FeedPost, FeedComment
+from core.social import visible
 from tutors.models import TutorProfile
 
 from .forms import ReportForm
 from .models import Report
 
 REPORTABLE = {
-    "tutor": TutorProfile,
+    "tutor": TutorProfile, "post": FeedPost, "comment": FeedComment,
 }
 
 
@@ -24,7 +26,10 @@ def report_target(request, target_type, object_id):
     if model is None:
         messages.error(request, "Unsupported report type.")
         return redirect("core:home")
-    target = get_object_or_404(model, pk=object_id)
+    if target_type == "tutor":
+        target = get_object_or_404(model, pk=object_id)
+    else:
+        target = get_object_or_404(visible(request.user, model).exclude(author=request.user), pk=object_id)
     if target_type == "tutor" and hasattr(target, "user_id") and target.user_id == request.user.pk:
         messages.error(request, "You cannot report yourself.")
         return redirect("tutors:list")

@@ -12,6 +12,7 @@ from accounts.models import User
 from marketplace.models import TutorRequest
 from messaging.services import get_or_create_conversation
 from tutors.models import TutorProfile
+from .social import hidden
 from .ratelimits import RATE_LIMITS
 
 
@@ -41,7 +42,7 @@ def card(member):
 def directory(request):
     role = request.GET.get("role", "")
     city = request.GET.get("city", "").strip()[:100]
-    people = members()
+    people = members().exclude(pk__in=hidden(request.user))
     if role in ("TUTOR", "PARENT"):
         people = people.filter(role=role)
     if city:
@@ -56,7 +57,7 @@ def directory(request):
 
 @login_required
 def profile(request, pk):
-    member = get_object_or_404(members(), pk=pk)
+    member = get_object_or_404(members().exclude(pk__in=hidden(request.user)), pk=pk)
     requests = []
     if member.is_parent:
         requests = TutorRequest.objects.filter(
@@ -81,6 +82,6 @@ def visibility(request):
 @require_POST
 @ratelimit(key="user", rate=RATE_LIMITS["message"], method="POST", block=True)
 def connect(request, pk):
-    other = get_object_or_404(members().exclude(pk=request.user.pk), pk=pk)
+    other = get_object_or_404(members().exclude(pk=request.user.pk).exclude(pk__in=hidden(request.user)), pk=pk)
     conversation = get_or_create_conversation([request.user, other])
     return redirect("messaging:conversation", conversation_id=conversation.pk)

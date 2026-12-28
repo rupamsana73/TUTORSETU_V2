@@ -148,3 +148,45 @@ class StoredUpload(models.Model):
     """Small demo uploads stored in the application's private database schema."""
     key = models.CharField(max_length=255, primary_key=True)
     data = models.BinaryField()
+
+
+class FeedPost(TimeStampedModel):
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="feed_posts")
+    body = models.CharField(max_length=1500)
+    district = models.CharField(max_length=40, blank=True)
+    likes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="liked_posts")
+    saves = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="saved_posts")
+
+    class Meta:
+        indexes = [models.Index(fields=["is_deleted", "-id"]), models.Index(fields=["author", "-id"])]
+
+    def __str__(self):
+        return f"Post #{self.pk}"
+
+
+class FeedComment(TimeStampedModel):
+    post = models.ForeignKey(FeedPost, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    body = models.CharField(max_length=500)
+
+    class Meta:
+        indexes = [models.Index(fields=["post", "is_deleted", "-id"])]
+
+    def __str__(self):
+        return f"Comment #{self.pk}"
+
+
+class TeacherFollow(models.Model):
+    follower = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="teacher_follows")
+    teacher = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="followers")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["follower", "teacher"], name="unique_teacher_follow")]
+
+
+class MemberBlock(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="member_blocks")
+    target = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="blocked_by")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["owner", "target"], name="unique_member_block")]

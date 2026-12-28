@@ -166,6 +166,9 @@ def tutor_detail(request, slug):
         request.user.is_authenticated
         and SavedTutor.objects.filter(user=request.user, tutor=tutor).exists()
     )
+    from core.social import member, hidden
+    can_follow = (member(request.user) and request.user.pk != tutor.user_id and
+                  not TutorProfile.objects.filter(pk=tutor.pk, user__in=hidden(request.user)).exists())
     primary_subject = tutor.subjects.first()
     primary = primary_subject.name if primary_subject else "Tutor"
     city = tutor.city.city if tutor.city_id else "Kolkata"
@@ -176,6 +179,8 @@ def tutor_detail(request, slug):
             "tutor": tutor,
             "reviews": reviews,
             "is_saved": is_saved,
+            "can_follow": can_follow,
+            "following": can_follow and request.user.teacher_follows.filter(teacher_id=tutor.user_id).exists(),
             "weekday_labels": dict(Weekday.choices),
             "meta_title": f"{primary} Tutor in {city} | TutorSetu",
             "meta_description": (tutor.tagline or f"Book {tutor.user.full_name}, a {primary} tutor in {city}, on TutorSetu.")[:155],

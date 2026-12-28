@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Discussion | TutorSetu{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{% static 'css/feed.css' %}">{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:720px">
+    <a href="/?feed=discussion" class="d-inline-block mb-3">← Learning feed</a>
+    {% include "core/social_card.html" %}
+    <section id="comments" class="feed-post">
+        <h1 class="h5">Comments · {{ replies.paginator.count }}</h1>
+        <form method="post" action="{% url 'core:comment' entry.pk %}">
+            {% csrf_token %}
+            <textarea aria-label="Your comment" class="form-control mt-3" name="body" maxlength="500" rows="2" required placeholder="Join the discussion…"></textarea>
+            <small>Members only. Keep contact details private.</small>
+            <button class="btn btn-ts-primary btn-sm d-block mt-2">Add comment</button>
+        </form>
+        {% for reply in replies %}
+            <div class="border-top mt-3 pt-3">
+                <strong>{{ reply.display }}</strong> · <small>{{ reply.created_at|date:"j M, H:i" }}</small>
+                <p class="mt-1">{{ reply.body|linebreaksbr }}</p>
+                {% if reply.author_id != user.pk %}{% include "core/safety.html" with item=reply kind="comment" %}{% endif %}
+                {% if user.pk == reply.author_id or user.pk == entry.author_id %}
+                    <form method="post" action="{% url 'core:remove_comment' reply.pk %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm mt-2">Remove comment</button></form>
+                {% endif %}
+            </div>
+        {% empty %}<p class="mt-4">Be the first to comment.</p>{% endfor %}
+        {% if replies.has_previous %}<a href="?page={{ replies.previous_page_number }}#comments">Newer</a>{% endif %}
+        {% if replies.has_next %}<a href="?page={{ replies.next_page_number }}#comments">Older</a>{% endif %}
+    </section>
+</div>
+{% endblock %}

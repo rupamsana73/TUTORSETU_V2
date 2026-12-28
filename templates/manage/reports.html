@@ -17,11 +17,17 @@
                         <td class="small">{{ r.reporter.full_name }}</td>
                         <td><span class="badge bg-warning-subtle text-warning">{{ r.get_category_display }}</span></td>
                         <td class="small">{{ r.target_content_type.model }} #{{ r.target_object_id }}</td>
-                        <td class="small">{{ r.description|truncatechars:50 }}</td>
+                        <td class="small">{{ r.description }}
+                            {% if r.target_content_type.model == 'feedpost' or r.target_content_type.model == 'feedcomment' %}
+                            <details><summary>Review content</summary>{{ r.target.body|linebreaksbr }} · Author #{{ r.target.author_id }}</details>
+                            {% endif %}</td>
                         <td><span class="badge bg-secondary-subtle text-secondary">{{ r.get_status_display }}</span></td>
                         <td>
                             <form method="post" action="{% url 'manage:report_handle' report_id=r.pk %}" class="d-flex gap-1">
                                 {% csrf_token %}
+                                {% if r.target_content_type.model == 'feedpost' or r.target_content_type.model == 'feedcomment' %}
+                                <button name="action" value="remove_content" class="btn btn-outline-danger btn-sm">Remove content</button>
+                                {% endif %}
                                 <button name="action" value="review" class="btn btn-outline-secondary btn-sm" type="submit">Review</button>
                                 <button name="action" value="resolve" class="btn btn-success btn-sm" type="submit">Resolve</button>
                                 <button name="action" value="dismiss" class="btn btn-outline-danger btn-sm" type="submit">Dismiss</button>

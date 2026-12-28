@@ -10,6 +10,7 @@
                 {% if tutor.is_verified %}<div class="verified-badge mb-1"><i class="bi bi-patch-check-fill"></i> Verified Tutor</div>{% elif tutor.auto_checked %}<span class="badge text-bg-light border" title="Profile fields and file formats checked automatically. Credentials pending review.">Profile checked · ID pending</span>{% endif %}
                 {% for badge in tutor.badges.all %}<span class="badge bg-success-subtle text-success me-1">{{ badge.get_badge_display }}</span>{% endfor %}
                 <h1 class="h5 fw-bold mt-1 mb-1">{{ tutor.user.full_name }}</h1>
+                {% if can_follow %}{% include "core/follow.html" with teacher=tutor.user_id %}{% endif %}
                 {% if tutor.tagline %}<p class="small text-muted-ts mb-2">{{ tutor.tagline }}</p>{% endif %}
                 {% if tutor.reviews_count %}
                     <div class="mb-2"><span class="rating-stars">{{ tutor.average_rating|star_icons }}</span> <strong>{{ tutor.average_rating|floatformat:1 }}</strong> <span class="text-muted-ts small">({{ tutor.reviews_count }} review{{ tutor.reviews_count|pluralize }})</span></div>

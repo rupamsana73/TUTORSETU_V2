@@ -1,5 +1,6 @@
 """Public home feed. Examples are presentation data, never accounts or leads."""
 from itertools import zip_longest
+from . import social
 
 from django.core.paginator import Paginator
 from django.urls import reverse
@@ -32,13 +33,20 @@ EXAMPLES = (
 
 def home_feed(params, viewer=None, places=None):
     tab = params.get("feed", "all")
-    member = viewer and viewer.is_authenticated and viewer.role in ("STUDENT", "PARENT", "TUTOR")
+    member = social.member(viewer)
     mine = tab == "mine" and member
-    if not mine and tab not in ("all", "tutor", "request"):
+    if member and tab in ("saved", "discussion"):
+        return {"can_view_own_posts": True, "feed_tab": tab,
+                "posts": Paginator(social.timeline(viewer, tab, [], places, params), 6).get_page(params.get("page"))}
+    if not mine and not (member and tab == "following") and tab not in ("all", "tutor", "request"):
         tab = "all"
     tutors, requests = [], []
     if tab != "request" and (not mine or viewer.is_tutor):
         profiles = TutorProfile.objects.public()
+        if member:
+            profiles = profiles.exclude(user__in=social.hidden(viewer))
+        if tab == "following":
+            profiles = profiles.filter(user__followers__follower=viewer)
         if places is not None:
             profiles = in_coverage(profiles, places)
         if mine:
@@ -51,12 +59,14 @@ def home_feed(params, viewer=None, places=None):
                                label=tutor.fee_display(), title=tutor.tagline or subjects or "Tutoring available",
                                body=tutor.about[:240] or tutor.get_teaching_mode_display(),
                                url=reverse("tutors:detail", args=[tutor.slug]), updated=tutor.updated_at))
-    if tab != "tutor" and (not mine or not viewer.is_tutor):
+    if tab not in ("tutor", "following") and (not mine or not viewer.is_tutor):
         # Keep names, child records, exact locations and free-text requirements off the homepage.
         open_requests = TutorRequest.objects.filter(
                 status__in=["OPEN", "RESPONDED"], is_deleted=False, poster__is_active=True,
                 poster__status="ACTIVE", poster__role__in=["STUDENT", "PARENT"]
         )
+        if member:
+            open_requests = open_requests.exclude(poster__in=social.hidden(viewer))
         if places is not None:
             open_requests = open_requests.filter(location__in=places)
         if mine:
@@ -76,4 +86,5 @@ def home_feed(params, viewer=None, places=None):
                 kind=kind, name=name, city=city, subject=subject, level=level, label=label,
                 title=title, body=body, detail=detail, demo=True))
     posts = [post for pair in zip_longest(tutors, requests) for post in pair if post]
+    posts = social.timeline(viewer, tab, posts, places, params)
     return {"can_view_own_posts": bool(member), "feed_tab": tab, "posts": Paginator(posts, 6).get_page(params.get("page"))}

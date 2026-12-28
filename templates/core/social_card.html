@@ -1,0 +1,42 @@
+<article id="post-{{ entry.pk }}" class="feed-post discussion">
+    <header>
+        <span class="feed-avatar" aria-hidden="true">{{ entry.display|first|upper }}</span>
+        <div class="feed-author">
+            <strong>{{ entry.display }}</strong>{% if entry.author_id == user.pk %} · You{% endif %}
+            <div>{% if not entry.author.is_student %}{{ entry.author.get_role_display }} · {% endif %}{{ entry.created_at|date:"j M, H:i" }}{% if entry.district %} · {{ entry.district }}{% endif %}</div>
+        </div>
+        {% if entry.author.is_tutor and entry.author_id != user.pk %}
+            {% include "core/follow.html" with teacher=entry.author_id following=entry.following %}
+        {% endif %}
+    </header>
+    <p class="post-text">{{ entry.body|linebreaksbr }}</p>
+    <div class="social-actions">
+        <form data-reaction="like" method="post" action="{% if entry.liked %}{% url 'core:react' entry.pk 'unlike' %}{% else %}{% url 'core:react' entry.pk 'like' %}{% endif %}">
+            {% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}#post-{{ entry.pk }}">
+            <button aria-pressed="{{ entry.liked|yesno:'true,false' }}"><i class="bi bi-heart{% if entry.liked %}-fill{% endif %}"></i> {% if entry.liked %}Liked{% else %}Like{% endif %} {{ entry.like_count|default:0 }}</button>
+        </form>
+        <a href="{{ entry.path }}#comments"><i class="bi bi-chat"></i> Comment {{ entry.comment_count|default:0 }}</a>
+        <form data-reaction="save" method="post" action="{% if entry.saved %}{% url 'core:react' entry.pk 'unsave' %}{% else %}{% url 'core:react' entry.pk 'save' %}{% endif %}">
+            {% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}#post-{{ entry.pk }}">
+            <button aria-pressed="{{ entry.saved|yesno:'true,false' }}"><i class="bi bi-bookmark{% if entry.saved %}-fill{% endif %}"></i> {% if entry.saved %}Saved{% else %}Save{% endif %}</button>
+        </form>
+        <details><summary><i class="bi bi-share"></i> Share</summary>
+            <div class="d-flex gap-3 flex-wrap py-2">
+                <a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text={{ entry.share|urlencode:'' }}">WhatsApp</a>
+                <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/sharer/sharer.php?u={{ entry.share|urlencode:'' }}">Facebook</a>
+                <a href="{{ entry.path }}">Post link</a>
+            </div>
+            <small>Recipients need to sign in to read this post.</small>
+        </details>
+    </div>
+    {% if entry.author_id == user.pk %}
+        <details class="mt-2"><summary>Edit or delete</summary>
+            {% include "core/composer.html" %}
+            <details class="mt-2"><summary>Delete post?</summary>
+                <form method="post" action="{% url 'core:react' entry.pk 'delete' %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm my-2">Confirm delete</button></form>
+            </details>
+        </details>
+    {% else %}
+        {% include "core/safety.html" with item=entry kind="post" %}
+    {% endif %}
+</article>

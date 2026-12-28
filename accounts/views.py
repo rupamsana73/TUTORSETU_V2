@@ -34,6 +34,11 @@ class RateLimitedLoginView(LoginView):
     template_name = "accounts/login.html"
 
     def dispatch(self, request, *args, **kwargs):
+        if request.method == "GET" and not request.user.is_authenticated:
+            import re
+            post_link = re.fullmatch(r"/posts/([1-9][0-9]{0,17})/", self.get_redirect_url())
+            if post_link:
+                request.session["shared_post"] = int(post_link.group(1))
         self.admin_login = self.get_redirect_url() == reverse("manage:dashboard")
         self.redirect_authenticated_user = (
             not self.admin_login or

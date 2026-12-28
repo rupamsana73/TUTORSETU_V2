@@ -62,3 +62,17 @@
 .feed-post{animation:feed-enter .38s ease-out both}.feed-post:nth-of-type(2){animation-delay:.08s}
 @keyframes feed-enter{from{opacity:0;transform:translateY(8px)}}
 }
+
+.composer{background:#fff;border:1px solid #c9e2d8;border-radius:20px;padding:18px 20px;margin-top:16px;box-shadow:0 4px 14px #143f3206}
+.composer label{color:#115944}
+.composer textarea{background:#f6faf8;resize:vertical;border-radius:13px;padding:12px;line-height:1.55}
+.composer small,.discussion small{color:#516961;font-size:.8rem}
+.composer select{min-width:0;max-width:66%}
+.discussion .post-text{font-size:1.04rem;line-height:1.65;margin:17px 0;color:#173c33;white-space:pre-wrap}
+.social-actions{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-block:1px solid #e4ebe6;padding:10px 0}
+.social-actions button,.social-actions a,.social-actions summary{background:none;border:0;text-decoration:none;font-size:.88rem;color:#31594e;font-weight:600;padding:6px 0}
+.social-actions button[aria-pressed=true],.social-actions a:hover,.social-actions button:hover{color:#007654}
+.social-actions button:hover i{display:inline-block;transform:scale(1.12)}
+.discussion>details>summary,#comments summary{color:#63786e;font-size:.8rem;font-weight:500}
+.feed-tabs{row-gap:0}
+@media(max-width:520px){.composer{padding:14px}.social-actions{justify-content:flex-start;column-gap:16px}.social-actions button,.social-actions a,.social-actions summary{font-size:.81rem}}

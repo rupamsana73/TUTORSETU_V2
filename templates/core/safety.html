@@ -1,0 +1,10 @@
+<details class="mt-2">
+    <summary>Report or block</summary>
+    <div class="d-flex gap-3 align-items-center flex-wrap my-2">
+        <a href="{% url 'reports:report' kind item.pk %}">Report {{ kind }}</a>
+        <form action="{% url 'core:relationship' item.author_id 'block' %}" method="post">
+            {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Block member</button>
+        </form>
+    </div>
+    <small>Blocking hides discussions and stops new messages in both directions.</small>
+</details>

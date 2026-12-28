@@ -87,6 +87,8 @@ def send_message(request, conversation_id):
         dj_messages.error(request, "Message cannot be empty.")
         return redirect("messaging:conversation", conversation_id=conversation_id)
     with transaction.atomic():
+        from core.social import guard_chat
+        guard_chat(request.user, conversation.participants.all())
         message = Message.objects.create(
             conversation=conversation, sender=request.user, body=body[:4000]
         )

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5" style="max-width:680px">
+    <a href="/">← Learning feed</a>
+    <h1 class="h4 my-3">Blocked members</h1>
+    {% for block in blocks %}
+        <form method="post" class="ts-card my-2 p-3 d-flex align-items-center" action="{% url 'core:relationship' block.target_id 'unblock' %}">
+            {% csrf_token %}{{ block.display }} · #{{ block.target_id }} <button class="btn btn-ts-outline ms-auto">Unblock</button>
+        </form>
+    {% empty %}You haven't blocked anyone.{% endfor %}
+    {% if blocks.has_previous %}<a href="?page={{ blocks.previous_page_number }}">Previous</a>{% endif %}
+    {% if blocks.has_next %}<a href="?page={{ blocks.next_page_number }}">Next</a>{% endif %}
+</div>
+{% endblock %}

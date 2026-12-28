@@ -1,0 +1,13 @@
+<form class="composer" method="post" action="{% if entry %}{% url 'core:react' entry.pk 'edit' %}{% else %}{% url 'core:publish' %}{% endif %}">
+    {% csrf_token %}
+    <label class="fw-bold d-block" for="body-{{ entry.pk }}"><i class="bi bi-pencil-square me-1"></i> {% if entry %}Edit post{% else %}What's on your mind?{% endif %}</label>
+    <textarea class="form-control my-2" id="body-{{ entry.pk }}" name="body" required maxlength="1500" rows="3" placeholder="{% if user.is_tutor %}Share a lesson, a study tip or your available hours…{% else %}Ask a study question or describe the help you need…{% endif %}">{{ entry.body }}</textarea>
+    <small><i class="bi bi-people"></i> Members only · {% if user.is_student %}Shown as Student{% else %}First name and role visible{% endif %}. Keep names, contact details and addresses private.</small>
+    <div class="d-flex gap-2 mt-3 align-items-center">
+        <select name="district" aria-label="Optional district" class="form-select form-select-sm w-auto">
+            <option value="">No district</option>
+            {% for d in districts %}<option {% if entry.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-ts-primary ms-auto rounded-pill px-3">{% if entry %}Save{% else %}Post <i class="bi bi-send ms-1"></i>{% endif %}</button>
+    </div>
+</form>

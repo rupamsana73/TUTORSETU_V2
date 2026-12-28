@@ -12,6 +12,7 @@ from tutors.models import TeachingMode, TutorProfile, VerificationStatus
 def home(request):
     places, filters = scope(request.GET)
     context = {
+        "shared_post": request.session.pop("shared_post", None) if request.user.is_authenticated else None,
         **filters, **home_feed(request.GET, request.user, places),
         "spotlight": ("mathematics", "physics", "chemistry", "biology", "english", "computer-science"),
         "popular_subjects": Subject.objects.filter(is_active=True, is_deleted=False),

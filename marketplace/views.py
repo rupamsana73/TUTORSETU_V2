@@ -11,6 +11,7 @@ from django_ratelimit.decorators import ratelimit
 from accounts.decorators import student_or_parent_required, tutor_required
 from core.ratelimits import RATE_LIMITS
 from core.utils import audit
+from core.social import guard_contact
 from notifications.models import NotificationType
 from notifications.services import notify
 from tutors.models import TutorProfile, Weekday
@@ -31,6 +32,7 @@ def send_enquiry(request, tutor_slug):
     tutor = get_object_or_404(
         TutorProfile.objects.public().select_related("user"), slug=tutor_slug
     )
+    guard_contact(request.user, tutor.user_id)
     if request.user == tutor.user:
         messages.error(request, "You cannot enquire about yourself.")
         return redirect("tutors:detail", slug=tutor_slug)
@@ -96,6 +98,7 @@ def respond_enquiry(request, enquiry_id):
         messages.error(request, "Invalid action.")
         return redirect("marketplace:tutor_enquiries")
 
+    guard_contact(request.user, enquiry.sender_id)
     enquiry.status = valid[action]
     enquiry.tutor_response = response_text
     enquiry.responded_at = timezone.now()
@@ -239,6 +242,7 @@ def apply_to_request(request, request_id):
     tutor_request = get_object_or_404(
         TutorRequest, pk=request_id, status__in=["OPEN", "RESPONDED"], is_deleted=False
     )
+    guard_contact(request.user, tutor_request.poster_id)
     if tutor_request.poster == request.user:
         messages.error(request, "You cannot apply to your own request.")
         return redirect("marketplace:request_detail", request_id=request_id)
@@ -287,6 +291,7 @@ def respond_application(request, application_id):
         pk=application_id, request__poster=request.user,  # IDOR-safe
     )
     posting = TutorRequest.objects.select_for_update().get(pk=application.request_id)
+    guard_contact(request.user, application.tutor.user_id)
     application.refresh_from_db()
     if (posting.is_deleted or posting.status not in ("OPEN", "RESPONDED") or
             application.is_deleted or application.status not in ("PENDING", "SHORTLISTED")):
@@ -346,6 +351,7 @@ def toggle_save_tutor(request, tutor_id):
 def request_demo(request, tutor_slug):
     tutor = get_object_or_404(TutorProfile.objects.public().select_related("user"),
                               slug=tutor_slug)
+    guard_contact(request.user, tutor.user_id)
     if request.user == tutor.user:
         messages.error(request, "You cannot request a demo from yourself.")
         return redirect("tutors:detail", slug=tutor_slug)

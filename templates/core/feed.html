@@ -10,9 +10,14 @@
         {% endif %}
     </div>
     {% if user.is_tutor %}
-        <p class="small text-muted-ts mt-3 mb-0">Your published profile is your tutor post. Use Manage profile to edit or publish it.</p>
+        <p class="small text-muted-ts mt-3 mb-0">Your teaching profile appears alongside discussions. Use Manage profile to edit or publish it.</p>
     {% elif user.is_student or user.is_parent %}
         <p class="small text-muted-ts mt-3 mb-0">Open requests appear here without your name. <a href="{% if user.is_parent %}{% url 'marketplace:parent_requests' %}{% else %}{% url 'marketplace:my_requests' %}{% endif %}">Manage requests</a></p>
+    {% endif %}
+    {% if can_view_own_posts %}
+        {% if shared_post %}<a class="btn btn-ts-primary my-2" href="{% url 'core:thread' shared_post %}">Open the shared post →</a>{% endif %}
+        {% include "core/composer.html" %}
+        <div class="text-end small mt-2"><a href="{% url 'core:blocks' %}">Blocked members</a></div>
     {% endif %}
     <details class="ts-card my-3 p-3" {% if district or area or radius %}open{% endif %}>
         <summary class="fw-semibold"><i class="bi bi-geo-alt"></i> Filter posts by area or PIN</summary>
@@ -27,8 +32,17 @@
         <a href="{% querystring feed='tutor' page=None %}" {% if feed_tab == 'tutor' %}aria-current="page"{% endif %}>Tutors</a>
         <a href="{% querystring feed='request' page=None %}" {% if feed_tab == 'request' %}aria-current="page"{% endif %}>Tutor requests</a>
         {% if can_view_own_posts %}<a href="{% querystring feed='mine' page=None %}" {% if feed_tab == 'mine' %}aria-current="page"{% endif %}>My posts</a>{% endif %}
+        {% if can_view_own_posts %}
+            <a href="?feed=discussion" {% if feed_tab == 'discussion' %}aria-current="page"{% endif %}>Discussions</a>
+            <a href="?feed=following" {% if feed_tab == 'following' %}aria-current="page"{% endif %}>Following</a>
+            <a href="?feed=saved" {% if feed_tab == 'saved' %}aria-current="page"{% endif %}>Saved</a>
+        {% endif %}
     </nav>
+    {% if area and can_view_own_posts %}<p class="small">Discussions only show a district. Clear the area or PIN to see them.</p>{% endif %}
     {% for post in posts %}
+    {% if post.kind == "social" %}
+        {% include "core/social_card.html" with entry=post.entry %}
+    {% else %}
     <article class="feed-post is-{{ post.kind }}">
         <header>
             <span class="feed-avatar" aria-hidden="true">{% if post.kind == "request" %}<i class="bi bi-mortarboard"></i>{% else %}{{ post.name|first|upper }}{% endif %}</span>
@@ -62,11 +76,18 @@
             {% endif %}
         </footer>
     </article>
+    {% endif %}
     {% empty %}
         <div class="feed-post">
             {% if district or area %}
                 <h2>No matching posts here yet</h2>
                 <a href="?feed={{ feed_tab }}">See all areas</a>
+            {% elif feed_tab == 'saved' %}
+                <h2>No saved posts yet</h2><a href="?feed=discussion">Explore discussions</a>
+            {% elif feed_tab == 'following' %}
+                <h2>Follow a teacher to see their updates</h2><a href="/tutors/">Find tutors</a>
+            {% elif feed_tab == 'discussion' %}
+                <h2>Start a discussion</h2><p>Share your first question or teaching tip above.</p>
             {% elif user.is_tutor %}
                 <h2>No live tutor post yet</h2>
                 <p>Complete at least 60% of your profile, then select Publish Profile on your dashboard.</p>

@@ -250,6 +250,8 @@ class EnquiryViewSet(viewsets.ModelViewSet):
             return fail("Tutor not found.", status_code=status.HTTP_404_NOT_FOUND)
         if tutor.user_id == request.user.pk:
             return fail("You cannot enquire about yourself.")
+        from core.social import guard_contact
+        guard_contact(request.user, tutor.user_id)
         if Enquiry.objects.filter(
             tutor=tutor, sender=request.user,
             status__in=(EnquiryStatus.PENDING, EnquiryStatus.CONTACTED),
@@ -382,6 +384,8 @@ class ConversationViewSet(viewsets.ReadOnlyModelViewSet):
         serializer = s.MessageCreateSerializer(data=request.data)
         if not serializer.is_valid():
             return fail("Unable to send message.", serializer.errors)
+        from core.social import guard_chat
+        guard_chat(request.user, conversation.participants.all())
         message = Message.objects.create(
             conversation=conversation, sender=request.user,
             body=serializer.validated_data["body"],

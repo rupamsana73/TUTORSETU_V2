@@ -468,6 +468,13 @@ def report_handle(request, report_id):
         "resolve": ReportStatus.RESOLVED,
         "dismiss": ReportStatus.DISMISSED,
     }
+    if action == "remove_content":
+        from .models import FeedComment, FeedPost
+        target = report.target
+        if isinstance(target, (FeedPost, FeedComment)):
+            target.delete()
+            audit(request, "CONTENT_REMOVED", target=f"{report.target_content_type.model}:{target.pk}")
+            action = "resolve"
     if action in mapping:
         report.status = mapping[action]
         report.resolution_notes = notes

@@ -1,0 +1,12 @@
+.members-head{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#103f37,#096954);color:#fff;border-radius:22px;padding:clamp(1.5rem,4vw,3rem)}
+.members-head h1{color:white;font-size:clamp(1.7rem,4vw,2.6rem);font-weight:750;letter-spacing:-.035em}
+.members-head:after{content:"";position:absolute;z-index:-1;border:1px solid #abe8c944;width:245px;aspect-ratio:1;right:-75px;top:-66px;border-radius:50%;box-shadow:0 0 0 35px #b1f3c911,0 0 0 70px #b1f3c911,0 0 0 105px #b1f3c911}
+.member-initial{display:grid;place-items:center;flex:none;height:3.5rem;width:3.5rem;border-radius:18px;background:#d9f3e8;color:#125846;font-size:1.55rem;font-weight:700}
+.member-initial.family{background:#fff1d7;color:#864e0d}
+@media(prefers-reduced-motion:no-preference){
+.member{animation:member-in .32s ease-out;transition:transform .2s ease}
+.member:hover{transform:translateY(-3px)}
+.members-head:after{animation:member-drift 8s ease-in-out infinite alternate}
+@keyframes member-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes member-drift{to{transform:translate(-18px,14px) scale(1.12)}}
+}

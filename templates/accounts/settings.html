@@ -5,6 +5,7 @@
     <h1 class="h4 fw-bold mb-4">Account Settings</h1>
     <div class="ts-card p-4 mb-3">
         <h2 class="h6 fw-bold">Profile</h2>
+        {% if user.is_parent or user.is_tutor %}<a href="{% url 'core:community' %}" class="small">Community profile &amp; visibility</a>{% endif %}
         <p class="small text-muted-ts mb-1"><strong>Name:</strong> {{ user.full_name }}</p>
         <p class="small text-muted-ts mb-1"><strong>Email:</strong> {{ user.email }}
             {% if user.email_verified %}<span class="badge bg-success-subtle text-success">Verified</span>

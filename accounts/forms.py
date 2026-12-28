@@ -70,6 +70,8 @@ class BaseRegistrationForm(forms.ModelForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         user.role = self.role if self.role in PUBLIC_REGISTRATION_ROLES else UserRole.STUDENT
+        if self.role in (UserRole.PARENT, UserRole.TUTOR):
+            user.community_visible = self.cleaned_data["join_community"]
         user.set_password(self.cleaned_data["password1"])
         if commit:
             user.save()
@@ -95,6 +97,10 @@ class StudentRegistrationForm(BaseRegistrationForm):
 
 class ParentRegistrationForm(BaseRegistrationForm):
     role = UserRole.PARENT
+    join_community = forms.BooleanField(
+        required=False, initial=True, label="Show my profile to signed-in members",
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
 
     location = forms.ModelChoiceField(
         queryset=Location.objects.filter(is_active=True, is_deleted=False),
@@ -104,6 +110,10 @@ class ParentRegistrationForm(BaseRegistrationForm):
 
 class TutorRegistrationForm(BaseRegistrationForm):
     role = UserRole.TUTOR
+    join_community = forms.BooleanField(
+        required=False, initial=True, label="Show my profile to signed-in members",
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
 
     class Meta(BaseRegistrationForm.Meta):
         fields = (*BaseRegistrationForm.Meta.fields, "gender")

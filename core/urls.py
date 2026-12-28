@@ -1,10 +1,14 @@
 from django.urls import path
 
-from . import views
+from . import community, views
 
 app_name = "core"
 
 urlpatterns = [
+    path("community/", community.directory, name="community"),
+    path("community/visibility/", community.visibility, name="community_visibility"),
+    path("community/<int:pk>/", community.profile, name="community_profile"),
+    path("community/<int:pk>/message/", community.connect, name="community_connect"),
     path("", views.home, name="home"),
     path("about/", views.about, name="about"),
     path("how-it-works/", views.how_it_works, name="how_it_works"),

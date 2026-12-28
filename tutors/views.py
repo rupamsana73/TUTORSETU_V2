@@ -329,6 +329,8 @@ def toggle_publish(request):
         tutor.save(update_fields=["is_published", "updated_at"])
         messages.success(request, "Your profile is now live.")
     else:
+        request.user.community_visible = False
+        request.user.save(update_fields=["community_visible"])
         tutor.is_published = False
         tutor.save(update_fields=["is_published", "updated_at"])
         messages.info(request, "Your profile is now hidden from search.")

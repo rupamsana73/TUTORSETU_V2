@@ -9,7 +9,7 @@
                 Status:
                 {% if tutor.is_verified %}<span class="verified-badge"><i class="bi bi-patch-check-fill"></i> Verified</span>
                 {% elif tutor.auto_checked %}<span class="badge text-bg-light border" title="Profile fields and file formats checked automatically. Credentials pending review.">Profile checked · ID pending</span>{% else %}<span class="badge bg-warning-subtle text-warning">{{ tutor.get_verification_status_display }}</span>{% endif %}
-                · Profile {% if tutor.is_published %}<span class="text-success fw-semibold">Live</span>{% else %}<span class="text-danger fw-semibold">Hidden</span>{% endif %}
+                · Public profile {% if tutor.is_published %}<span class="text-success fw-semibold">Live</span>{% else %}<span class="text-danger fw-semibold">Hidden</span>{% endif %}
             </p>
         </div>
         <form method="post" action="{% url 'tutors:toggle_publish' %}">
@@ -20,6 +20,7 @@
         </form>
     </div>
 
+    {% include 'core/community_banner.html' %}
     {% if not user.email_verified %}
         <div class="alert alert-warning small d-flex justify-content-between align-items-center">
             <span><i class="bi bi-envelope-exclamation"></i> Please verify your email address.</span>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Member profile | TutorSetu{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 680px">
+    <a href="{% url 'core:community' %}"><i class="bi bi-arrow-left"></i> Community</a>
+    <article class="ts-card mt-3 p-4 member">
+        {% include 'core/member_header.html' %}
+        {% if person.tutor %}
+            <h1 class="h5">{{ person.tutor.tagline|default:"Teaching profile" }}</h1>
+            <p>{% for subject in person.tutor.subjects.all %}<span class="subject-chip">{{ subject.name }}</span> {% endfor %}</p>
+            <a class="btn btn-ts-outline btn-sm" href="{% url 'tutors:detail' slug=person.tutor.slug %}">Full tutor profile</a>
+        {% elif person.role == 'Parent' %}
+            <h1 class="h5">Open tutor requests</h1>
+            {% for item in open_requests %}
+                <a class="d-block py-2" href="{% url 'marketplace:request_detail' item.pk %}">{{ item.subject.name|default:"Tutor request" }} · {{ item.get_mode_display }} · {{ item.created_at|date:"d M" }}</a>
+            {% empty %}<p class="text-muted-ts">No open requests right now.</p>{% endfor %}
+        {% else %}
+            <p>This tutor hasn't published a full teaching profile yet.</p>
+        {% endif %}
+        {% if user.pk != person.pk %}<hr><p class="small">Your full name is visible in chat. Keep contact details private.</p>{% include 'core/member_message.html' %}{% endif %}
+    </article>
+</div>
+{% endblock %}

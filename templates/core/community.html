@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Community | TutorSetu{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+{% block content %}
+<div class="container py-4 community">
+    <header class="members-head">
+        <div class="small fw-semibold mb-2"><i class="bi bi-people me-2"></i>TutorSetu Community</div>
+        <h1>Meet parents and tutors</h1>
+        <p class="mb-0">Explore member profiles and chat about lessons, availability and fees.</p>
+    </header>
+    {% if user.is_parent or user.is_tutor %}
+    <section class="ts-card p-3 my-3 d-flex flex-wrap align-items-center gap-2">
+        <div class="flex-grow-1">
+            <strong>My community card</strong>
+            {% if listed %}<a href="{% url 'core:community_profile' user.pk %}" class="ms-2">Preview</a>{% endif %}
+            <div class="small text-muted-ts">{% if listed %}Visible to members.{% else %}Currently hidden.{% endif %} Cards show first name, role and city. {% if user.is_parent %}Your open requests are linked. {% endif %}Chat shows your full name.</div>
+            {% if user.is_tutor %}<small>Public tutor listings are managed separately on your dashboard.</small>{% endif %}
+        </div>
+        <form method="post" action="{% url 'core:community_visibility' %}">{% csrf_token %}
+            <button class="btn btn-ts-outline btn-sm" name="visible" value="{% if listed %}no{% else %}yes{% endif %}">{% if listed %}Hide my card{% else %}Show my card{% endif %}</button>
+        </form>
+    </section>
+    {% endif %}
+    <form method="get" class="row g-2 align-items-end mt-2 mb-4">
+        <div class="col-sm-4"><label class="form-label small fw-semibold" for="role">Show</label>
+            <select name="role" id="role" class="form-select">
+                <option value="">All members</option>
+                <option value="TUTOR" {% if role == 'TUTOR' %}selected{% endif %}>Tutors</option>
+                <option value="PARENT" {% if role == 'PARENT' %}selected{% endif %}>Parents</option>
+            </select>
+        </div>
+        <div class="col-sm-5"><label class="form-label small fw-semibold" for="city">City</label>
+            <input class="form-control" id="city" name="city" value="{{ city }}" maxlength="100" placeholder="e.g. Howrah">
+        </div>
+        <div class="col-sm-3"><button class="btn btn-ts-primary w-100">Find members</button></div>
+    </form>
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h5 mb-0">Members <span class="text-muted-ts small">({{ page.paginator.count }})</span></h2>
+        {% if city or role %}<a href="{% url 'core:community' %}">Clear filters</a>{% else %}<small>Newest first</small>{% endif %}
+    </div>
+    <div class="row g-3">
+    {% for person in cards %}
+        <div class="col-md-6 col-lg-4">
+            <article class="ts-card member p-4 h-100 d-flex flex-column">
+                {% include 'core/member_header.html' %}
+                <div class="mt-auto d-flex flex-wrap gap-2 align-items-center">
+                    <a class="btn btn-ts-outline btn-sm" href="{% url 'core:community_profile' person.pk %}">View profile</a>
+                    {% include 'core/member_message.html' %}
+                </div>
+            </article>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="ts-card text-center p-5">
+            <i class="bi bi-people fs-2 text-success"></i>
+            <h3 class="h5 mt-2">{% if role or city %}No matching members yet{% else %}No member cards yet{% endif %}</h3>
+            {% if role or city %}<a href="{% url 'core:community' %}">See all members</a>{% else %}<a href="{% url 'marketplace:request_browse' %}">Browse open tutor requests</a>{% endif %}
+        </div></div>
+    {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+    <nav class="d-flex justify-content-center gap-3 py-4">
+        {% if page.has_previous %}<a href="?role={{ role|urlencode }}&amp;city={{ city|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?role={{ role|urlencode }}&amp;city={{ city|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

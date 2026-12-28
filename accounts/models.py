@@ -70,6 +70,8 @@ class User(AbstractBaseUser, PermissionsMixin):
         default=AccountStatus.ACTIVE,
         db_index=True,
     )
+    # A missing preference follows existing public tutor publication only.
+    community_visible = models.BooleanField(null=True, default=None)
     email_verified = models.BooleanField(default=False)
     profile_image = models.ImageField(
         upload_to="profiles/%Y/%m/", blank=True, null=True

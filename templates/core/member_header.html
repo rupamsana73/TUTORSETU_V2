@@ -1,0 +1,8 @@
+<div class="d-flex align-items-center gap-3 mb-3">
+    <span aria-hidden="true" class="member-initial {% if person.role == 'Parent' %}family{% endif %}">{{ person.name|first|upper }}</span>
+    <div class="text-break">
+        <strong class="fs-5">{{ person.name }}{% if person.pk == user.pk %} (you){% endif %}</strong>
+        <div class="small">{{ person.role }}{% if person.city %} · {{ person.city }}{% endif %}</div>
+    </div>
+</div>
+<p class="small text-muted-ts">Joined {{ person.joined|date:"M Y" }}{% if person.tutor %} · {{ person.tutor.get_teaching_mode_display }}{% if person.tutor.is_verified %} · <span class="verified-badge">Verified tutor</span>{% endif %}{% endif %}</p>

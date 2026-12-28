@@ -143,7 +143,7 @@ def register(request, role):
                     request,
                     "Your account was created but we could not send the verification email. Please request a fresh one or contact support.",
                 )
-            return redirect(user.dashboard_url_name())
+            return redirect("core:home")
     else:
         form = form_class()
     return render(request, template, {"form": form})

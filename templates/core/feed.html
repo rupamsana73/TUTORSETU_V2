@@ -2,17 +2,23 @@
     <div class="feed-title">
         <h1>Learning <em>feed</em></h1>
         {% if user.is_tutor %}
-            <a href="{% url 'tutors:dashboard' %}"><i class="bi bi-pencil"></i> My profile</a>
+            <a href="{% url 'tutors:dashboard' %}"><i class="bi bi-pencil"></i> Manage profile</a>
         {% elif user.is_platform_admin %}
             <a href="{% url 'manage:dashboard' %}">Dashboard</a>
         {% else %}
             <a href="{% if user.is_parent %}{% url 'marketplace:parent_request_create' %}{% else %}{% url 'marketplace:request_create' %}{% endif %}"><i class="bi bi-plus-lg"></i> Post a request</a>
         {% endif %}
     </div>
+    {% if user.is_tutor %}
+        <p class="small text-muted-ts mt-3 mb-0">Your published profile is your tutor post. Use Manage profile to edit or publish it.</p>
+    {% elif user.is_student or user.is_parent %}
+        <p class="small text-muted-ts mt-3 mb-0">Open requests appear here without your name. <a href="{% if user.is_parent %}{% url 'marketplace:parent_requests' %}{% else %}{% url 'marketplace:my_requests' %}{% endif %}">Manage requests</a></p>
+    {% endif %}
     <nav class="feed-tabs" aria-label="Filter posts">
         <a href="?feed=all" {% if feed_tab == 'all' %}aria-current="page"{% endif %}>All posts</a>
         <a href="?feed=tutor" {% if feed_tab == 'tutor' %}aria-current="page"{% endif %}>Tutors</a>
         <a href="?feed=request" {% if feed_tab == 'request' %}aria-current="page"{% endif %}>Tutor requests</a>
+        {% if can_view_own_posts %}<a href="?feed=mine" {% if feed_tab == 'mine' %}aria-current="page"{% endif %}>My posts</a>{% endif %}
     </nav>
     {% for post in posts %}
     <article class="feed-post is-{{ post.kind }}">
@@ -48,6 +54,17 @@
             {% endif %}
         </footer>
     </article>
+    {% empty %}
+        <div class="feed-post">
+            {% if user.is_tutor %}
+                <h2>No live tutor post yet</h2>
+                <p>Complete at least 60% of your profile, then select Publish Profile on your dashboard.</p>
+                <a href="{% url 'tutors:onboarding' step=1 %}">Edit profile</a>
+            {% else %}
+                <h2>No open requests yet</h2>
+                <p>Select Post a request above to describe the lessons you need.</p>
+            {% endif %}
+        </div>
     {% endfor %}
     {% if posts.has_other_pages %}
     <nav class="d-flex justify-content-center gap-3 py-3" aria-label="More posts">

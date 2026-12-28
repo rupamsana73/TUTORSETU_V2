@@ -26,7 +26,7 @@ class GoogleTests(BaseAccountsTest):
         response = self.client.post(url, dict(email="changed@gmail.com", full_name="Learner",
             role="ADMIN", class_level=self.class_level.pk, board=self.board.pk,
             preferred_location=self.location.pk))
-        self.assertRedirects(response, "/student/dashboard/")
+        self.assertRedirects(response, "/")
         u = User.objects.get()
         self.assertFalse(u.has_usable_password())
         self.assertTrue(u.email_verified and u.is_student)
@@ -41,7 +41,7 @@ class GoogleTests(BaseAccountsTest):
             self.google(email=role+"@gmail.com", sub=role)
             self.assertEqual(self.client.get("/auth/google/finish/admin/").status_code, 404)
             result = self.client.post("/auth/google/finish/"+role+"/", dict(full_name="User", **fields))
-            self.assertRedirects(result, "/"+role+"/dashboard/")
+            self.assertRedirects(result, "/")
 
     def test_link_requires_existing_session(self):
         user = self.make_user("learner@gmail.com", "STUDENT", email_verified=True)

@@ -29,13 +29,18 @@ EXAMPLES = (
 )
 
 
-def home_feed(params):
+def home_feed(params, viewer=None):
     tab = params.get("feed", "all")
-    if tab not in ("all", "tutor", "request"):
+    member = viewer and viewer.is_authenticated and viewer.role in ("STUDENT", "PARENT", "TUTOR")
+    mine = tab == "mine" and member
+    if not mine and tab not in ("all", "tutor", "request"):
         tab = "all"
     tutors, requests = [], []
-    if tab != "request":
-        for tutor in TutorProfile.objects.public().select_related("user", "city").prefetch_related(
+    if tab != "request" and (not mine or viewer.is_tutor):
+        profiles = TutorProfile.objects.public()
+        if mine:
+            profiles = profiles.filter(user=viewer)
+        for tutor in profiles.select_related("user", "city").prefetch_related(
                 "subjects", "classes").order_by("-updated_at", "-pk")[:12]:
             subjects = ", ".join(s.name for s in tutor.subjects.all()[:3])
             tutors.append(dict(kind="tutor", name=tutor.user.full_name, city=tutor.city.city if tutor.city else "",
@@ -43,12 +48,16 @@ def home_feed(params):
                                label=tutor.fee_display(), title=tutor.tagline or subjects or "Tutoring available",
                                body=tutor.about[:240] or tutor.get_teaching_mode_display(),
                                url=reverse("tutors:detail", args=[tutor.slug]), updated=tutor.updated_at))
-    if tab != "tutor":
+    if tab != "tutor" and (not mine or not viewer.is_tutor):
         # Keep names, child records, exact locations and free-text requirements off the homepage.
-        for item in TutorRequest.objects.filter(
+        open_requests = TutorRequest.objects.filter(
                 status__in=["OPEN", "RESPONDED"], is_deleted=False, poster__is_active=True,
                 poster__status="ACTIVE", poster__role__in=["STUDENT", "PARENT"]
-        ).select_related("subject", "class_level", "location", "poster").order_by("-created_at", "-pk")[:12]:
+        )
+        if mine:
+            open_requests = open_requests.filter(poster=viewer)
+        rows = open_requests.select_related("subject", "class_level", "location", "poster").order_by("-created_at", "-pk")
+        for item in (rows if mine else rows[:12]):
             subject = item.subject.name if item.subject else ""
             level = item.class_level.name if item.class_level else ""
             requests.append(dict(kind="request", name=item.poster.get_role_display(),
@@ -62,4 +71,4 @@ def home_feed(params):
                 kind=kind, name=name, city=city, subject=subject, level=level, label=label,
                 title=title, body=body, detail=detail, demo=True))
     posts = [post for pair in zip_longest(tutors, requests) for post in pair if post]
-    return {"feed_tab": tab, "posts": Paginator(posts, 6).get_page(params.get("page"))}
+    return {"can_view_own_posts": bool(member), "feed_tab": tab, "posts": Paginator(posts, 6).get_page(params.get("page"))}

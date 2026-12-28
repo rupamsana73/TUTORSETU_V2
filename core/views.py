@@ -9,7 +9,7 @@ from tutors.models import TeachingMode, TutorProfile, VerificationStatus
 
 def home(request):
     context = {
-        **home_feed(request.GET),
+        **home_feed(request.GET, request.user),
         "spotlight": ("mathematics", "physics", "chemistry", "biology", "english", "computer-science"),
         "popular_subjects": Subject.objects.filter(is_active=True, is_deleted=False),
         "popular_locations": Location.objects.filter(is_active=True, is_deleted=False),

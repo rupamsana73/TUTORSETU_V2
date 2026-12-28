@@ -57,12 +57,12 @@ class GoogleRequest(Request):
         return super().__call__(*args, **kwargs)
 
 
-def sign_in(request, user, *, onboarding=False):
+def sign_in(request, user):
     request.session.pop("google_signup", None)
     request.session.pop("google_nonces", None)
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     audit(request, "GOOGLE_LOGIN", target=user.email, user=user)
-    return redirect(user.dashboard_url_name() if onboarding else "core:home")
+    return redirect("core:home")
 
 
 @never_cache
@@ -176,5 +176,5 @@ def finish(request, role=None):
         except (IntegrityError, EmailAlreadyRegistered):
             request.session.pop("google_signup", None)
             return fail(request, "Unable to create this account. Please sign in again.")
-        return sign_in(request, user, onboarding=True)
+        return sign_in(request, user)
     return render(request, template, {"form": form, "google_role": role.title()})

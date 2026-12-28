@@ -151,14 +151,15 @@ class PublicSearchTests(TutorBase):
 
 
 class TutorSignupTests(TutorBase):
-    def test_signup_redirects_to_private_dashboard_and_onboarding(self):
+    def test_signup_lands_on_feed_with_profile_setup(self):
         response = self.client.post("/register/tutor/", {
             "full_name": "New Tutor", "email": "new@example.org",
             "gender": "FEMALE", "city": self.location.pk, "teaching_mode": "ONLINE",
             "password1": "Passw0rd!23", "password2": "Passw0rd!23",
         }, follow=True)
-        self.assertEqual(response.redirect_chain, [("/tutor/dashboard/", 302)])
-        self.assertContains(response, "Tutor Dashboard")
+        self.assertEqual(response.redirect_chain, [("/", 302)])
+        self.assertContains(response, "Manage profile")
+        self.assertContains(response, "My posts")
         profile = TutorProfile.objects.get(user__email="new@example.org")
         self.assertEqual(profile.user.gender, "FEMALE")
         self.assertFalse(TutorProfile.objects.public().filter(pk=profile.pk).exists())

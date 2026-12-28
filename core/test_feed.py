@@ -34,3 +34,21 @@ class HomeFeedTests(BaseAccountsTest):
         item.status = "CLOSED"
         item.save()
         self.assertTrue(all(post.get("demo") for post in self.client.get("/").context["posts"]))
+
+    def test_my_posts_only_shows_the_signed_in_members_live_posts(self):
+        teacher, tutor = self.make_tutor()
+        self.assertNotContains(self.client.get("/?feed=mine"), "My posts")
+        for role in ("STUDENT", "PARENT"):
+            member = self.make_user(role.lower()+"@example.org", role)
+            self.client.force_login(member)
+            self.assertContains(self.client.get("/?feed=mine"), "No open requests yet")
+            item = TutorRequest.objects.create(poster=member, title="Private", description="Private")
+            response = self.client.get("/?feed=mine")
+            self.assertEqual([p["url"] for p in response.context["posts"]],
+                             [reverse("marketplace:request_detail", args=[item.pk])])
+        self.client.force_login(teacher)
+        posts = self.client.get("/?feed=mine").context["posts"]
+        self.assertEqual([p["url"] for p in posts], [reverse("tutors:detail", args=[tutor.slug])])
+        tutor.is_published = False
+        tutor.save()
+        self.assertContains(self.client.get("/?feed=mine"), "No live tutor post yet")

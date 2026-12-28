@@ -8,7 +8,9 @@
             <p class="small text-muted-ts">{% if user.is_authenticated %}Signing in will switch accounts. {% endif %}Use your administrator email and TutorSetu password.</p>
         {% endif %}
         {% if form.non_field_errors %}
-            <div class="alert alert-danger small">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+            <div class="alert alert-danger small">{% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                {% if admin_login %}Check your administrator email and type the latest password manually if autofill used an old one.{% endif %}
+            </div>
         {% endif %}
         <form method="post" novalidate>
             {% csrf_token %}
@@ -19,6 +21,9 @@
             <div class="mb-3">
                 <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
                 {{ form.password }}{{ form.password.errors }}
+                <label class="small mt-2" hidden data-password-toggle>
+                    <input type="checkbox" aria-controls="{{ form.password.id_for_label }}"> Show password
+                </label>
             </div>
             <button class="btn btn-ts-primary w-100" type="submit">Log In</button>
         </form>

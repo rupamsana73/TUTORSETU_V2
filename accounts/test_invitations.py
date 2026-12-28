@@ -72,3 +72,30 @@ class InvitationTests(TestCase):
         self.assertRedirects(result, "/admin/dashboard/")
         self.assertEqual(self.client.session["_auth_user_id"], str(admin.pk))
         self.assertRedirects(self.client.get(login), "/admin/dashboard/")
+
+    def test_admin_email_capitalization(self):
+        User.objects.create_user(self.email, "AdminPass729!", role="ADMIN", _allow_admin=True)
+        result = self.client.post("/login/?next=/admin/dashboard/", {
+            "username": " Owner@Example.org ", "password": "AdminPass729!",
+        })
+        self.assertRedirects(result, "/admin/dashboard/")
+
+    def test_admin_reset_returns_to_correct_login_and_requires_new_password(self):
+        from urllib.parse import urlparse
+        admin = User.objects.create_user(self.email, "OldAdmin729!", role="ADMIN", _allow_admin=True)
+        self.client.post("/forgot-password/", {"email": self.email.upper()})
+        path = urlparse(next(line for line in mail.outbox[0].body.splitlines()
+                             if line.startswith("https://"))).path
+        target = self.client.get(path).url
+        new = "New-PassWord!639"
+        result = self.client.post(target, {"new_password1": new, "new_password2": new})
+        url = "/login/?next=/admin/dashboard/"
+        self.assertEqual(result.url, url)
+        self.assertContains(self.client.get(url), self.email)
+        self.assertNotContains(self.client.get(url), self.email)
+        self.assertContains(self.client.post(url, {"username": self.email, "password": "OldAdmin729!"}),
+                            "Invalid email or password")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertRedirects(self.client.post(url, {"username": self.email.upper(), "password": new}),
+                             "/admin/dashboard/")
+        self.assertEqual(self.client.session["_auth_user_id"], str(admin.pk))

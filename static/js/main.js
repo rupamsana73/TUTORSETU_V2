@@ -68,3 +68,14 @@ if (location.pathname.startsWith("/register/")) {
         window.addEventListener("pageshow", () => { submit.disabled = false; });
     }
 }
+
+document.querySelectorAll("[data-password-toggle]").forEach(function (label) {
+    const toggle = label.querySelector("input");
+    const field = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!field) return;
+    label.hidden = false;
+    toggle.checked = false;
+    toggle.addEventListener("change", function () {
+        field.type = toggle.checked ? "text" : "password";
+    });
+});

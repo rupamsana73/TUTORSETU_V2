@@ -12,12 +12,18 @@ from .models import PUBLIC_REGISTRATION_ROLES, User, UserGender, UserRole
 class LoginForm(AuthenticationForm):
     username = forms.EmailField(
         label="Email",
-        widget=forms.EmailInput(attrs={"class": "form-control", "autofocus": True, "placeholder": "you@example.com"}),
+        widget=forms.EmailInput(attrs={"class": "form-control", "autofocus": True, "autocomplete": "username", "autocapitalize": "none", "placeholder": "you@example.com"}),
     )
     password = forms.CharField(
         label="Password", strip=False,
-        widget=forms.PasswordInput(attrs={"class": "form-control", "placeholder": "Your password"}),
+        widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "current-password", "placeholder": "Your password"}),
     )
+
+    def clean_username(self):
+        email = self.cleaned_data["username"]
+        # Preserve exact matching if legacy records differ only in case.
+        matches = list(User.objects.filter(email__iexact=email).values_list("email", flat=True)[:2])
+        return matches[0] if len(matches) == 1 else email
 
     error_messages = {
         "invalid_login": "Invalid email or password.",

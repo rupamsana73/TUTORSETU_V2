@@ -41,6 +41,14 @@ class RateLimitedLoginView(LoginView):
         self.extra_context = {"admin_login": self.admin_login}
         return super().dispatch(request, *args, **kwargs)
 
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.admin_login and self.request.method == "GET":
+            email = self.request.session.pop("reset_admin_email", None)
+            if email:
+                initial["username"] = email
+        return initial
+
     @method_decorator(
         ratelimit(key="ip", rate=RATE_LIMITS["login"], method="POST", block=True)
     )
@@ -195,6 +203,9 @@ class RateLimitedPasswordResetConfirmView(PasswordResetConfirmView):
                 return self.render_to_response(self.get_context_data())
             self.user = form.user = current
             response = super().form_valid(form)
+        if current.is_platform_admin:
+            self.request.session["reset_admin_email"] = current.email
+            response = redirect(reverse("accounts:login") + "?next=" + reverse("manage:dashboard"))
         notify_password_changed(current)
         messages.success(self.request, "Your password has been reset. Please log in.")
         return response

@@ -12,6 +12,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.http import require_POST
+from django_ratelimit.core import get_usage
 from django_ratelimit.decorators import ratelimit
 
 from core.ratelimits import RATE_LIMITS
@@ -49,10 +50,18 @@ class RateLimitedLoginView(LoginView):
                 initial["username"] = email
         return initial
 
-    @method_decorator(
-        ratelimit(key="ip", rate=RATE_LIMITS["login"], method="POST", block=True)
-    )
     def post(self, request, *args, **kwargs):
+        usage = get_usage(request, group="accounts.views.RateLimitedLoginView.post",
+                          key="ip", rate=RATE_LIMITS["login"], method="POST", increment=True)
+        if usage and usage["should_limit"]:
+            # Windows include their last second. Never run authentication when limited.
+            wait = usage["time_left"] + 1 if usage["time_left"] >= 0 else 60
+            response = render(request, "accounts/login_wait.html", {
+                "wait_minutes": (wait + 59) // 60,
+                "admin_login": self.admin_login,
+            }, status=429)
+            response["Retry-After"] = str(wait)
+            return response
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):

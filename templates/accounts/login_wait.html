@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Too many login attempts | TutorSetu{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 460px;">
+    <div class="ts-card p-4 text-center">
+        <h1 class="h4 fw-bold">Too many login attempts</h1>
+        <p>Sign-in is temporarily paused for this network. Wait <strong>{{ wait_minutes }} minute{{ wait_minutes|pluralize }}</strong> before trying again.</p>
+        <p class="small text-muted-ts">We haven't checked your password this time. You don't need to reset it because of this message.</p>
+        <a class="btn btn-ts-primary" href="{% url 'accounts:login' %}{% if admin_login %}?next={% url 'manage:dashboard' %}{% endif %}">Back to login</a>
+    </div>
+</div>
+{% endblock %}

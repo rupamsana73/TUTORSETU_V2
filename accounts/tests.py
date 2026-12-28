@@ -265,9 +265,16 @@ class RateLimitTests(TestCase):
                 REMOTE_ADDR="10.9.9.9",
             )
             codes.append(response.status_code)
-        # Limit: 5 per 15 minutes per IP → later attempts must be denied (403)
+        # Normal and admin sign-in share a single limit.
         self.assertEqual(codes[:5], [200] * 5)
-        self.assertIn(403, codes[5:])
+        self.assertEqual(codes[5:], [429, 429])
+        self.assertContains(response, "Too many login attempts", status_code=429)
+        self.assertNotContains(response, "wrongpass1", status_code=429)
+        self.assertTrue(1 <= int(response["Retry-After"]) <= 901)
+        admin_url = "/login/?next=/admin/dashboard/"
+        response = self.client.post(admin_url, {}, REMOTE_ADDR="10.9.9.9")
+        self.assertContains(response, admin_url, status_code=429)
+        self.assertEqual(self.client.get(admin_url, REMOTE_ADDR="10.9.9.9").status_code, 200)
 
     def test_register_rate_limit_blocks_after_threshold(self):
         from core.models import Board, ClassLevel

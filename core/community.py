@@ -21,7 +21,7 @@ def members():
     tutors = Q(role="TUTOR", pk__in=TutorProfile.objects.eligible().values("user_id")) & (
         Q(community_visible=True) | Q(community_visible=None, tutor_profile__is_published=True)
     )
-    return User.objects.filter(parents | tutors, is_active=True, status="ACTIVE",
+    return User.objects.filter(parents | tutors, email_verified=True, is_active=True, status="ACTIVE",
                                is_staff=False, is_superuser=False).select_related(
         "parent_profile__location", "tutor_profile__city"
     )

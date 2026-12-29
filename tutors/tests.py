@@ -24,7 +24,7 @@ class TutorBase(TestCase):
         cls.physics = Subject.objects.create(name="Physics-test", category=cls.category)
         cls.cls10 = ClassLevel.objects.create(name="Class 10-test", order=10)
         cls.tutor_user = User.objects.create_user(
-            email="matchtutor@example.com", password="Passw0rd!23",
+            email_verified=True, email="matchtutor@example.com", password="Passw0rd!23",
             role=UserRole.TUTOR, full_name="Match Tutor",
         )
         cls.tutor = TutorProfile.objects.create(
@@ -82,7 +82,7 @@ class TutorSearchTests(TutorBase):
 
     def test_unpublished_profile_hidden(self):
         user = User.objects.create_user(
-            email="hidden@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
+            email_verified=True, email="hidden@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
         )
         hidden = TutorProfile.objects.create(user=user, is_published=False)
         response = self.client.get(reverse("tutors:detail", args=[hidden.slug]))
@@ -120,7 +120,7 @@ class TutorAreaTests(TutorBase):
 
     def test_cannot_delete_other_tutors_slot(self):
         other_user = User.objects.create_user(
-            email="other@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
+            email_verified=True, email="other@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
         )
         other = TutorProfile.objects.create(user=other_user, is_published=True)
         slot = TutorAvailability.objects.create(

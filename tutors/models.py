@@ -40,7 +40,7 @@ class TutorQuerySet(models.QuerySet):
         )
 
     def public(self):
-        return self.eligible().filter(is_published=True)
+        return self.eligible().filter(is_published=True, user__email_verified=True)
 
 
 class TutorProfile(TimeStampedModel):

@@ -101,6 +101,12 @@
     {% endif %}
 
     <main id="main-content" class="flex-grow-1">
+        {% if user.is_authenticated and not user.email_verified %}
+        <form class="container py-3" method="post" action="{% url 'accounts:resend_verification' %}">
+            {% csrf_token %}Verify your email to publish, post or message.
+            <button type="submit" class="btn btn-sm btn-ts-primary">Resend verification</button>
+        </form>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 
@@ -131,6 +137,7 @@
                 </div>
                 <div class="col-md-4">
                     <h6 class="text-white-50 text-uppercase small">Trust &amp; Safety</h6>
+                    <p><a class="text-white" href="/privacy/">Privacy</a> · <a class="text-white" href="/terms/">Terms of use</a></p>
                     <p class="small opacity-75 mb-0">Only the Verified Tutor badge indicates a review of identity and qualifications. Never share payment details before verifying a tutor.</p>
                 </div>
             </div>

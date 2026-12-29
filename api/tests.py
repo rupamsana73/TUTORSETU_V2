@@ -35,14 +35,14 @@ class APIBase(TestCase):
         cls.category = SubjectCategory.objects.create(name="School-api")
         cls.subject = Subject.objects.create(name="Maths-api", category=cls.category)
         cls.tutor_user = User.objects.create_user(
-            email="api-tutor@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
+            email_verified=True, email="api-tutor@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
         )
         cls.tutor = TutorProfile.objects.create(
             user=cls.tutor_user, is_published=True, hourly_fee=300,
         )
         cls.tutor.subjects.add(cls.subject)
         cls.student = User.objects.create_user(
-            email="api-student@example.com", password="Passw0rd!23", role=UserRole.STUDENT,
+            email_verified=True, email="api-student@example.com", password="Passw0rd!23", role=UserRole.STUDENT,
         )
 
 

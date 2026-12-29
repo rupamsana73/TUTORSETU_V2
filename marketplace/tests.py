@@ -24,7 +24,7 @@ class MarketplaceBase(TestCase):
         cls.subject = Subject.objects.create(name="Maths-mkt", category=cls.category)
         cls.class_level = ClassLevel.objects.create(name="Class 10-mkt", order=10)
         cls.tutor_user = User.objects.create_user(
-            email="mkt-tutor@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
+            email_verified=True, email="mkt-tutor@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
         )
         cls.tutor = TutorProfile.objects.create(
             user=cls.tutor_user, is_published=True, city=cls.location,
@@ -32,7 +32,7 @@ class MarketplaceBase(TestCase):
         )
         cls.tutor.subjects.add(cls.subject)
         cls.student = User.objects.create_user(
-            email="mkt-student@example.com", password="Passw0rd!23", role=UserRole.STUDENT,
+            email_verified=True, email="mkt-student@example.com", password="Passw0rd!23", role=UserRole.STUDENT,
         )
 
 
@@ -83,7 +83,7 @@ class EnquiryTests(MarketplaceBase):
         enquiry = Enquiry.objects.create(sender=self.student, tutor=self.tutor,
                                          subject=self.subject, message="Hi")
         intruder = User.objects.create_user(
-            email="intruder@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
+            email_verified=True, email="intruder@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
         )
         TutorProfile.objects.create(user=intruder)
         self.client.force_login(intruder)
@@ -97,7 +97,7 @@ class EnquiryTests(MarketplaceBase):
         enquiry = Enquiry.objects.create(sender=self.student, tutor=self.tutor,
                                          subject=self.subject, message="Hi")
         other_student = User.objects.create_user(
-            email="otherstudent@example.com", password="Passw0rd!23", role=UserRole.STUDENT,
+            email_verified=True, email="otherstudent@example.com", password="Passw0rd!23", role=UserRole.STUDENT,
         )
         self.client.force_login(other_student)
         response = self.client.post(reverse("marketplace:withdraw_enquiry", args=[enquiry.pk]))

@@ -15,10 +15,10 @@ class ReviewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.tutor_user = User.objects.create_user(
-            email="rev-tutor@example.com", password="Passw0rd!23", role=UserRole.TUTOR)
+            email_verified=True, email="rev-tutor@example.com", password="Passw0rd!23", role=UserRole.TUTOR)
         cls.tutor = TutorProfile.objects.create(user=cls.tutor_user, is_published=True)
         cls.student = User.objects.create_user(
-            email="rev-student@example.com", password="Passw0rd!23", role=UserRole.STUDENT)
+            email_verified=True, email="rev-student@example.com", password="Passw0rd!23", role=UserRole.STUDENT)
 
     def test_not_eligible_without_accepted_enquiry(self):
         allowed, reason = can_review(self.student, self.tutor)

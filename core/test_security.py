@@ -35,27 +35,27 @@ class SecurityFixtureMixin:
         cls.board = Board.objects.create(name="Security Board")
 
         cls.student = User.objects.create_user(
-            email="security-student@example.com",
+            email_verified=True, email="security-student@example.com",
             password="Passw0rd!23",
             role=UserRole.STUDENT,
         )
         cls.other_student = User.objects.create_user(
-            email="security-other@example.com",
+            email_verified=True, email="security-other@example.com",
             password="Passw0rd!23",
             role=UserRole.STUDENT,
         )
         cls.tutor_user = User.objects.create_user(
-            email="security-tutor@example.com",
+            email_verified=True, email="security-tutor@example.com",
             password="Passw0rd!23",
             role=UserRole.TUTOR,
         )
         cls.other_tutor_user = User.objects.create_user(
-            email="security-other-tutor@example.com",
+            email_verified=True, email="security-other-tutor@example.com",
             password="Passw0rd!23",
             role=UserRole.TUTOR,
         )
         cls.admin = User.objects.create_user(
-            email="security-admin@example.com",
+            email_verified=True, email="security-admin@example.com",
             password="Passw0rd!23",
             role=UserRole.ADMIN,
             is_staff=True,
@@ -186,7 +186,7 @@ class AccountStateAndCsrfTests(SecurityFixtureMixin, TestCase):
             AccountStatus.BANNED,
         ):
             user = User.objects.create_user(
-                email=f"{status.lower()}@example.com",
+                email_verified=True, email=f"{status.lower()}@example.com",
                 password="Passw0rd!23",
                 role=UserRole.STUDENT,
                 status=status,

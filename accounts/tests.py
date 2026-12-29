@@ -28,6 +28,7 @@ class BaseAccountsTest(TestCase):
         cls.location = Location.objects.create(city="Howrah", area="Shibpur-test")
 
     def make_user(self, email, role, password="Passw0rd!23", **kwargs):
+        kwargs.setdefault("email_verified", True)
         return User.objects.create_user(email=email, password=password, role=role, **kwargs)
 
     def make_tutor(self, email="tutor@example.com", **kwargs):

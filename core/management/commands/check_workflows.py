@@ -21,7 +21,7 @@ def require(result, step):
         raise CommandError(f"Workflow failed at {step}")
 
 
-def run_checks():
+def run_checks(members_only=False):
     origin = settings.PUBLIC_ORIGIN or "https://testserver"
     host = urlsplit(origin).netloc
     label = token_hex(8)
@@ -102,25 +102,30 @@ def run_checks():
             for sender, recipient, body in ((tutor, student, "First "+label), (student, tutor, "Reply "+label)):
                 submit(sender, thread+"send/", {"body": body})
                 require(body.encode() in page(recipient, thread+"?fragment=messages"), "chat update")
-            admin = browser()
-            operator = User.objects.create_user("operator-"+label+"@example.invalid", password,
-                        role="ADMIN", _allow_admin=True, email_verified=True)
-            require(admin.login(email=operator.email, password=password), "admin login")
-            paths = ["dashboard", "users", "tutors", "verifications", "enquiries", "requests",
-                     "applications", "reviews", "reports", "notifications", "audit-logs", "settings",
-                     f"users/detail/{teacher.pk}", "users/STUDENT", "users/TUTOR", "users/PARENT"]
-            for kind in ("subjects", "categories", "locations", "classes", "boards"):
-                paths.extend([f"content/{kind}", f"content/{kind}/new"])
-            for item in paths:
-                page(admin, f"/admin/{item}/")
+            paths = []
+            if not members_only:
+                admin = browser()
+                operator = User.objects.create_user("operator-"+label+"@example.invalid", password,
+                            role="ADMIN", _allow_admin=True, email_verified=True)
+                require(admin.login(email=operator.email, password=password), "admin login")
+                paths = ["dashboard", "users", "tutors", "verifications", "enquiries", "requests",
+                         "applications", "reviews", "reports", "notifications", "audit-logs", "settings",
+                         f"users/detail/{teacher.pk}", "users/STUDENT", "users/TUTOR", "users/PARENT"]
+                for kind in ("subjects", "categories", "locations", "classes", "boards"):
+                    paths.extend([f"content/{kind}", f"content/{kind}/new"])
+                for item in paths:
+                    page(admin, f"/admin/{item}/")
         finally:
             transaction.set_rollback(True)
-    require(not User.objects.filter(email=teacher.email).exists(), "rollback")
+    require(not User.objects.filter(email__in=[teacher.email, learner.email]).exists(), "rollback")
     return f"PASS signup, publish, request, acceptance, two-way chat, {len(paths)} admin pages, rollback"
 
 
 class Command(BaseCommand):
     help = "Validate TutorSetu workflows without committing records or sending email."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--members-only", action="store_true")
+
     def handle(self, *args, **options):
-        self.stdout.write(run_checks())
+        self.stdout.write(run_checks(members_only=options["members_only"]))

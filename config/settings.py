@@ -376,3 +376,4 @@ if TUTORSETU_RELAY_TOKEN and not env("BREVO_API_KEY"):
     EMAIL_BACKEND = "accounts.relay.EmailBackend"
 
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID").strip()
+SERVER_ALERT_EMAIL = env("SERVER_ALERT_EMAIL").strip()

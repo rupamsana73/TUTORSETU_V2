@@ -29,7 +29,7 @@ class SecurityHeadersTests(TestCase):
         from tutors.models import TutorProfile
 
         user = User.objects.create_user(
-            email="xss@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
+            email_verified=True, email="xss@example.com", password="Passw0rd!23", role=UserRole.TUTOR,
         )
         tutor = TutorProfile.objects.create(
             user=user, is_published=True, about="<script>alert(1)</script>",
@@ -100,7 +100,7 @@ class AdminUserDeletionTests(TestCase):
         from accounts.models import User
 
         return User.objects.create_user(
-            email=email, password="UserPass!123", full_name="Delete Target", role=role
+            email_verified=True, email=email, password="UserPass!123", full_name="Delete Target", role=role
         )
 
     def test_admin_can_delete_student_parent_and_tutor(self):

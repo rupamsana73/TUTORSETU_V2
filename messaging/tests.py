@@ -13,11 +13,11 @@ class MessagingTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.alice = User.objects.create_user(
-            email="alice@example.com", password="Passw0rd!23", role=UserRole.STUDENT)
+            email_verified=True, email="alice@example.com", password="Passw0rd!23", role=UserRole.STUDENT)
         cls.bob = User.objects.create_user(
-            email="bob@example.com", password="Passw0rd!23", role=UserRole.TUTOR)
+            email_verified=True, email="bob@example.com", password="Passw0rd!23", role=UserRole.TUTOR)
         cls.eve = User.objects.create_user(
-            email="eve@example.com", password="Passw0rd!23", role=UserRole.STUDENT)
+            email_verified=True, email="eve@example.com", password="Passw0rd!23", role=UserRole.STUDENT)
 
     def test_conversation_reuse(self):
         c1 = get_or_create_conversation([self.alice, self.bob])

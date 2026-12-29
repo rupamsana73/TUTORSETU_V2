@@ -14,9 +14,9 @@ class SocialTests(BaseAccountsTest):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.teacher = User.objects.create_user("t@example.org", role="TUTOR", full_name="Tutor Example")
-        cls.student = User.objects.create_user("s@example.org", role="STUDENT", full_name="Student Secret")
-        cls.parent = User.objects.create_user("p@example.org", role="PARENT", full_name="Parent Example")
+        cls.teacher = User.objects.create_user("t@example.org", email_verified=True, role="TUTOR", full_name="Tutor Example")
+        cls.student = User.objects.create_user("s@example.org", email_verified=True, role="STUDENT", full_name="Student Secret")
+        cls.parent = User.objects.create_user("p@example.org", email_verified=True, role="PARENT", full_name="Parent Example")
 
     def setUp(self):
         self.post = FeedPost.objects.create(author=self.teacher, body="Algebra session")

@@ -73,4 +73,6 @@ class CommunityTests(BaseAccountsTest):
                                       password2="SecuRe!5039", join_community="on", **extra))
             self.assertEqual(result.status_code, 302)
             self.assertTrue(User.objects.get(email=email).community_visible)
+            self.assertNotContains(c.get("/community/"), "Hide my card")
+            User.objects.filter(email=email).update(email_verified=True)
             self.assertContains(c.get("/community/"), "Hide my card")

@@ -1,3 +1,4 @@
+from django.views.generic import TemplateView
 from django.urls import path
 
 from locations.search import catalog
@@ -6,6 +7,8 @@ from . import community, social, views
 app_name = "core"
 
 urlpatterns = [
+    path("privacy/", TemplateView.as_view(template_name="core/privacy.html"), name="privacy"),
+    path("terms/", TemplateView.as_view(template_name="core/terms.html"), name="terms"),
     path("posts/new/", social.publish, name="publish"),
     path("posts/<int:pk>/", social.thread, name="thread"),
     path("posts/<int:pk>/comment/", social.comment, name="comment"),

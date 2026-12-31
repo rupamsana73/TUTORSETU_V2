@@ -289,7 +289,8 @@ SPECTACULAR_SETTINGS = {
 # Logging
 # ---------------------------------------------------------------------------
 LOG_DIR = BASE_DIR / "logs"
-LOG_DIR.mkdir(exist_ok=True)
+if not env_bool("DJANGO_CONSOLE_ONLY"):
+    LOG_DIR.mkdir(exist_ok=True)
 
 LOGGING = {
     "version": 1,
@@ -377,3 +378,9 @@ if TUTORSETU_RELAY_TOKEN and not env("BREVO_API_KEY"):
 
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID").strip()
 SERVER_ALERT_EMAIL = env("SERVER_ALERT_EMAIL").strip()
+
+if env_bool("DJANGO_CONSOLE_ONLY"):
+    for handler in ("file", "security_file"):
+        LOGGING["handlers"].pop(handler)
+    for logger in LOGGING["loggers"].values():
+        logger["handlers"] = ["console"]

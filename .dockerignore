@@ -1,0 +1,17 @@
+.git
+.vercel
+.env*
+**/.env*
+**/__pycache__
+**/*.pyc
+*.sqlite3
+logs
+staticfiles
+media
+private_media
+.venv
+venv
+credentials
+secrets
+**/*.key
+**/*.pem

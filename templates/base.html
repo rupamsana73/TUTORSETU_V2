@@ -3,6 +3,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#096b57">
+    <link rel="manifest" href="/app.webmanifest">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <script defer src="/install.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ meta_title|default:"TutorSetu — Find the Right Tutor. Learn the Right Way." }}{% endblock %}</title>
     <meta name="description" content="{{ meta_description|default:'Discover trusted local and online tutors across Kolkata and Howrah.' }}">
@@ -46,6 +50,7 @@
                     {% endif %}
                     <li class="nav-item"><a class="nav-link" href="{% url 'core:how_it_works' %}">How It Works</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'core:about' %}">About</a></li>
+                    <li class="nav-item" id="install-item" hidden><button type="button" class="nav-link" id="install-app"><i class="bi bi-download"></i> Install app</button></li>
                 </ul>
                 <ul class="navbar-nav align-items-xl-center">
                     {% if user.is_authenticated %}

@@ -7,6 +7,7 @@ mkdirSync(out + "/static", { recursive: true });
 cpSync("static", out + "/static/static", { recursive: true });
 const routes = [{ handle: "filesystem" }];
 if (backend) {
+  cpSync("frontend/pwa", out + "/static", { recursive: true });
   if (!/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(backend)) {
     throw Error("RENDER_ORIGIN must be the HTTPS Render origin without a trailing slash");
   }

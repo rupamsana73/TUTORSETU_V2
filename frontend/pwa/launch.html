@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#096b57"><title>Opening TutorSetu</title>
+<link rel="manifest" href="/app.webmanifest">
+<style>
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#f8faf4;color:#103d36;font:16px system-ui;text-align:center}
+main{padding:24px}h1{font:bold 42px Georgia;letter-spacing:-2px;margin:24px 0 14px}
+span{color:#09745d}p{max-width:28ch;margin:auto;line-height:1.6;color:#45655e}
+.book{display:flex;justify-content:center;align-items:center;margin:auto;background:#096b57;border-radius:26px;width:96px;height:96px;box-shadow:0 10px 30px #096b5720}
+.book:before,.book:after{content:"";width:28px;height:40px;border-radius:6px 8px 0 0;background:#fff;transform:skewY(10deg)}
+.book:after{background:linear-gradient(90deg,white 45%,#ffcb70 45% 70%,white 70%) top/100% 50% no-repeat white;transform-origin:left;transform:skewY(-10deg);animation:turn 1.9s ease-in-out infinite}
+@keyframes turn{50%{transform:perspective(120px) rotateY(-145deg) skewY(-10deg)}}
+@media(prefers-reduced-motion:reduce){.book:after{animation:none}}
+button{margin:20px 0;padding:12px 24px;border:0;border-radius:99px;background:#096b57;color:white;font:inherit;cursor:pointer}
+</style></head>
+<body><main id="ts-launch"><div class="book" aria-hidden="true"></div>
+<h1>Tutor<span>Setu</span></h1><p role="status">Opening your learning feed…</p>
+<button hidden>Try again</button><noscript><a href="/">Continue</a></noscript></main>
+<script>
+const statusText = document.querySelector('p'), retry = document.querySelector('button');
+let busy = false;
+async function start(){
+  if (busy) return;
+  busy = true;
+  retry.hidden = true;
+  statusText.textContent = 'Opening your learning feed…';
+  const slow = setTimeout(() => statusText.textContent = 'Starting the server. This can take about a minute.', 3000);
+  const end = Date.now()+95000;
+  while (navigator.onLine && Date.now()<end) {
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(),20000);
+    try {
+      const r = await fetch('/healthz/',{credentials:'omit',cache:'no-store',signal:controller.signal});
+      if(r.ok && (await r.json()).status==='ok'){
+        clearTimeout(slow);
+        location.replace('/');
+        return;
+      }
+    } catch {} finally { clearTimeout(timeout); }
+    await new Promise(resolve=>setTimeout(resolve,4500));
+  }
+  clearTimeout(slow);
+  busy = false;
+  retry.hidden = false;
+  statusText.textContent = navigator.onLine ? 'The server is taking longer than usual.' : 'You’re offline. Reconnect to open TutorSetu.';
+}
+retry.onclick = start;
+window.addEventListener('online',start);
+start();
+</script></body></html>

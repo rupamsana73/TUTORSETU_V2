@@ -1,0 +1,26 @@
+<section class="lesson" aria-label="Interactive maths lesson">
+                <div class="math-board">
+                    <div class="lesson-top">
+                        <span><i class="bi bi-mortarboard" aria-hidden="true"></i> Mini lesson</span>
+                        <span>Trigonometry</span>
+                    </div>
+                    <h2>From circle to sine wave</h2>
+                    <canvas id="sine-demo" width="600" height="242" role="img"
+                        aria-label="The height of the rotating point on the unit circle matches the height of the point on the sine curve.">
+                        The vertical coordinate of a point on the unit circle is the sine of its angle.
+                    </canvas>
+                    <div class="lesson-controls" hidden>
+                        <button type="button" aria-label="Play animation"><i aria-hidden="true" class="bi bi-play-fill"></i></button>
+                        <input type="range" aria-label="Angle in degrees" min="0" max="360" step="1" value="45">
+                        <span class="readout">sin(<span id="degrees">45</span>°) ≈ <span id="sine-value">0.71</span></span>
+                    </div>
+                    <div class="angle-steps" hidden>
+                        <span>Try an angle</span>
+                        <button type="button" data-angle="0">0°</button>
+                        <button type="button" data-angle="90">90°</button>
+                        <button type="button" data-angle="180">180°</button>
+                        <button type="button" data-angle="270">270°</button>
+                    </div>
+                    <noscript>sin(45°) ≈ 0.71. Enable JavaScript to move the point.</noscript>
+                </div>
+            </section>

@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/studio.css' %}">
     {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/local.css' %}">
 </head>
 <body class="d-flex flex-column min-vh-100">
     {% if request.method == "GET" %}
@@ -120,8 +121,8 @@
             <div class="row g-4">
                 <div class="col-md-4">
                     <h5 class="ts-brand text-white"><span class="ts-brand-mark"><i class="bi bi-book-half" aria-hidden="true"></i></span> TutorSetu</h5>
-                    <p class="small opacity-75">Find the Right Tutor. Learn the Right Way.<br>
-                    Connecting students, parents and trusted tutors across Kolkata, Howrah and West Bengal.</p>
+                    <p class="small opacity-75">
+                    Find local and online lessons across Howrah, Kolkata and the rest of West Bengal.</p>
                 </div>
                 <div class="col-md-2 col-6">
                     <h6 class="text-white-50 text-uppercase small">Explore</h6>
@@ -176,6 +177,13 @@
                 <a href="{% url 'messaging:list' %}"><i class="bi bi-chat-dots"></i><span>Messages</span></a>
                 <a href="{% url 'accounts:settings' %}"><i class="bi bi-person"></i><span>Profile</span></a>
             {% endif %}
+        </nav>
+    {% else %}
+        <nav class="ts-bottom-nav d-lg-none" aria-label="Quick navigation">
+            <a href="{% url 'core:home' %}"><i class="bi bi-house"></i>Home</a>
+            <a href="{% url 'tutors:list' %}"><i class="bi bi-search"></i>Find tutors</a>
+            <a href="{% url 'core:become_a_tutor' %}"><i class="bi bi-mortarboard"></i>Teach</a>
+            <a href="{% url 'accounts:login' %}"><i class="bi bi-person"></i>Login</a>
         </nav>
     {% endif %}
 

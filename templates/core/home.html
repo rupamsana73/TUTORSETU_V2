@@ -3,45 +3,38 @@
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/feed.css' %}">{% endblock %}
 {% block content %}
 <div class="landing">
+{% if not user.is_authenticated and not request.GET %}
+<section class="local-intro">
+    <div class="container">
+        <div class="local-pair">
+            <div class="local-copy">
+                <p class="kicker"><i class="bi bi-geo-alt"></i> Howrah &amp; Kolkata</p>
+                <h1>Find a tutor<br><em>close to home.</em></h1>
+                <p>From maths in Shibpur to English in Salt Lake, find a teacher who fits your schedule and budget.</p>
+                <div class="local-actions">
+                    <a class="ink-button" href="#find-local"><i class="bi bi-search"></i> Find a tutor</a>
+                    <a href="{% url 'marketplace:request_create' %}">Post a request <i class="bi bi-arrow-up-right"></i></a>
+                </div>
+            </div>
+            {% include "core/lesson.html" %}
+        </div>
+        {% include "core/finder.html" %}
+    </div>
+</section>
+<section class="container local-feed">
+    {% include "core/feed.html" with secondary=True %}
+</section>
+{% else %}
 <section class="feed-shell">
     <div class="container feed-layout">
         {% include "core/feed.html" %}
         <aside class="feed-tools">
-            <section class="lesson" aria-label="Interactive maths lesson">
-                <div class="math-board">
-                    <div class="lesson-top">
-                        <span><i class="bi bi-mortarboard" aria-hidden="true"></i> Mini lesson</span>
-                        <span>Trigonometry</span>
-                    </div>
-                    <h2>From circle to sine wave</h2>
-                    <canvas id="sine-demo" width="600" height="242" role="img"
-                        aria-label="The height of the rotating point on the unit circle matches the height of the point on the sine curve.">
-                        The vertical coordinate of a point on the unit circle is the sine of its angle.
-                    </canvas>
-                    <div class="lesson-controls" hidden>
-                        <button type="button" aria-label="Play animation"><i aria-hidden="true" class="bi bi-play-fill"></i></button>
-                        <input type="range" aria-label="Angle in degrees" min="0" max="360" step="1" value="45">
-                        <span class="readout">sin(<span id="degrees">45</span>°) ≈ <span id="sine-value">0.71</span></span>
-                    </div>
-                    <noscript>sin(45°) ≈ 0.71. Enable JavaScript to move the point.</noscript>
-                </div>
-            </section>
-
-        <form class="finder" action="{% url 'tutors:list' %}" method="get" aria-label="Find a tutor">
-            <h2>Find a tutor</h2>
-            <label><span><i class="bi bi-book"></i> Subject</span>
-                <select name="subject"><option value="">All subjects</option>{% for s in popular_subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
-            </label>
-            {% include "partials/area_filter.html" %}
-            <label><span><i class="bi bi-laptop"></i> Lesson type</span>
-                <select name="mode"><option value="">Any format</option>{% for value,label in teaching_modes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
-            </label>
-            <label><span><i class="bi bi-wallet2"></i> Budget</span><input type="number" name="budget" min="0" placeholder="Max ₹ / hour" aria-label="Maximum rupees per hour"></label>
-            <button class="btn btn-ts-primary" type="submit"><i class="bi bi-search"></i> Find tutors</button>
-        </form>
+            {% include "core/lesson.html" %}
+            {% include "core/finder.html" %}
         </aside>
     </div>
 </section>
+{% endif %}
 <div class="container">
     <section class="browse" data-rise>
         <div class="section-row"><h2>Explore subjects</h2><a href="{% url 'core:subjects' %}">All subjects <i class="bi bi-arrow-right"></i></a></div>

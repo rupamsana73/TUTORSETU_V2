@@ -1,17 +1,50 @@
 {% extends "base.html" %}
+{% load static %}
 {% block content %}
-<section class="ts-hero">
-    <div class="container text-center" style="max-width: 820px;">
-        <h1 class="display-6 fw-bold">Teach. Earn. Inspire.</h1>
-        <p class="lead text-muted-ts">Join TutorSetu's community of verified tutors across Howrah and Kolkata.</p>
-        <a href="{% url 'accounts:register_role' role='tutor' %}" class="btn btn-ts-primary btn-lg">Create Your Tutor Profile</a>
+<section class="teach-local">
+  <div class="container teacher-layout">
+    <div class="local-copy">
+      <p class="kicker"><i class="bi bi-mortarboard"></i> TutorSetu for teachers</p>
+      <h1>Teach on<br><em>your terms.</em></h1>
+      <p>Teach after school in Howrah, take weekend classes in Kolkata or meet students online. Set your own fee and hours.</p>
+      {% if user.is_tutor %}
+      <a class="ink-button" href="{% url 'tutors:dashboard' %}">Manage profile <i class="bi bi-arrow-right"></i></a>
+      {% elif not user.is_authenticated %}
+      <a class="ink-button" href="{% url 'accounts:register_role' role='tutor' %}">Create your tutor profile <i class="bi bi-arrow-right"></i></a>
+      {% else %}
+      <a class="ink-button" href="{% url 'tutors:list' %}">Explore tutor profiles <i class="bi bi-arrow-right"></i></a>
+      {% endif %}
+      <a class="teacher-guide" href="#steps">How verification works <i class="bi bi-arrow-down"></i></a>
     </div>
+    <section class="planner" aria-label="Tutor profile and earnings preview" hidden>
+      <div class="planner-head"><span class="kicker">Profile preview</span><span>Not saved</span></div>
+      <div class="sample">
+        <span id="initial" aria-hidden="true"><i class="bi bi-person"></i></span>
+        <div><h2 id="display-name">Your name</h2><span id="display-subject">Your subject</span> · <span id="display-area">Your area</span></div>
+      </div>
+      <div class="preview-fields">
+        <label>Name<input maxlength="45" id="draft-name" placeholder="First name" autocomplete="off"></label>
+        <label>Subject<input maxlength="42" id="draft-subject" placeholder="e.g. Maths" autocomplete="off"></label>
+        <label>Area<input maxlength="45" id="draft-area" placeholder="e.g. Bally" autocomplete="off"></label>
+      </div>
+      <div class="estimate"><h3>4-week estimate</h3><output for="rate hours" id="total"></output></div>
+      <label class="scale">Hourly fee <span id="fee"></span>
+        <input type="range" min="50" max="3000" step="25" id="rate" value="500">
+      </label>
+      <label class="scale">Teaching hours per week <span id="time"></span>
+        <input type="range" min="1" max="48" id="hours" value="8">
+      </label>
+      <small>Four weeks of paid lessons before expenses. This estimate isn’t guaranteed. Preview details stay on this page.</small>
+    </section>
+  </div>
 </section>
-<div class="container py-5" style="max-width: 880px;">
-    <div class="row g-3">
-        <div class="col-md-4"><div class="ts-card p-4 h-100"><div class="feature-icon mb-2"><i class="bi bi-card-checklist"></i></div><h2 class="h6 fw-bold">1. Build your profile</h2><p class="small text-muted-ts mb-0">Add education, subjects, fees, locations and availability in a guided multi-step flow.</p></div></div>
-        <div class="col-md-4"><div class="ts-card p-4 h-100"><div class="feature-icon mb-2"><i class="bi bi-patch-check"></i></div><h2 class="h6 fw-bold">2. Get verified</h2><p class="small text-muted-ts mb-0">Submit your documents privately. Verified tutors stand out in search results.</p></div></div>
-        <div class="col-md-4"><div class="ts-card p-4 h-100"><div class="feature-icon mb-2"><i class="bi bi-chat-heart"></i></div><h2 class="h6 fw-bold">3. Receive enquiries</h2><p class="small text-muted-ts mb-0">Respond to students and manage everything from your tutor dashboard.</p></div></div>
-    </div>
-</div>
+<section id="steps" class="container teacher-steps">
+  <h2>From profile to <em>first class</em></h2>
+  <dl>
+    <dt>Describe your lessons</dt><dd>List the classes and boards you teach, your fee and how far you can travel. Add available days so families can plan.</dd>
+    <dt>Verify your credentials</dt><dd>Submit identity and qualification documents privately for review. Look for the Verified Tutor badge after approval.</dd>
+    <dt>Plan the first lesson</dt><dd>Reply to enquiries in your dashboard. Agree on the subject, time and fee with the family before you start.</dd>
+  </dl>
+</section>
 {% endblock %}
+{% block extra_js %}<script src="{% static 'js/planner.js' %}"></script>{% endblock %}

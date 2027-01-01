@@ -1,0 +1,12 @@
+<form class="finder" id="find-local" action="{% url 'tutors:list' %}" method="get" aria-label="Find a tutor">
+            <h2>Find a tutor</h2>
+            <label><span><i class="bi bi-book"></i> Subject</span>
+                <select name="subject"><option value="">All subjects</option>{% for s in popular_subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+            </label>
+            {% include "partials/area_filter.html" %}
+            <label><span><i class="bi bi-laptop"></i> Lesson type</span>
+                <select name="mode"><option value="">Any format</option>{% for value,label in teaching_modes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+            </label>
+            <label><span><i class="bi bi-wallet2"></i> Budget</span><input type="number" name="budget" min="0" placeholder="Max ₹ / hour" aria-label="Maximum rupees per hour"></label>
+            <button class="btn btn-ts-primary" type="submit"><i class="bi bi-search"></i> Find tutors</button>
+        </form>

@@ -1,6 +1,6 @@
 <div class="feed-stream">
     <div class="feed-title">
-        <h1>Learning <em>feed</em></h1>
+        {% if secondary %}<h2>Learning <em>feed</em></h2>{% else %}<h1>Learning <em>feed</em></h1>{% endif %}
         {% if user.is_tutor %}
             <a href="{% url 'tutors:dashboard' %}"><i class="bi bi-pencil"></i> Manage profile</a>
         {% elif user.is_platform_admin %}
@@ -80,14 +80,36 @@
             {% elif feed_tab == 'discussion' %}
                 <h2>Start a discussion</h2><p>Share your first question or teaching tip above.</p>
             {% elif feed_tab == 'tutor' %}
-                <h2>No tutor posts yet</h2>
+                <h2>Browse teachers by subject or area</h2>
                 <a href="{% url 'tutors:list' %}">Find tutors</a>
             {% elif feed_tab == 'all' %}
-                <h2>No posts yet</h2>
-                <p>Published profiles and new tutor requests will appear here.</p>
+                <div class="local-start">
+                    <div>
+                        <span class="kicker">Getting started</span>
+                        {% if user.is_tutor %}
+                        <h2>What would you like to teach?</h2>
+                        <p>Introduce yourself with a short lesson or a study tip in the box above.</p>
+                        {% else %}
+                        <h2>Looking for a specific class?</h2>
+                        <p>Include the subject, class and preferred lesson times in your request. Keep contact details private.</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        {% if user.is_tutor %}
+                        <a href="{% url 'tutors:dashboard' %}">Review your profile <i class="bi bi-arrow-right"></i></a>
+                        <a href="{% url 'marketplace:tutor_requests' %}">Browse requests <i class="bi bi-arrow-right"></i></a>
+                        {% else %}
+                        <a href="{% url 'core:subjects' %}">Browse subjects <i class="bi bi-arrow-right"></i></a>
+                        <a href="{% url 'core:locations' %}">Explore local areas <i class="bi bi-arrow-right"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
             {% elif feed_tab == 'request' and user.is_tutor %}
-                <h2>No open requests yet</h2>
-                <p>Check back for new requests from students and parents.</p>
+                <h2>Get ready for your next enquiry</h2>
+                <a href="{% url 'tutors:dashboard' %}">Check your teaching profile</a>
+            {% elif feed_tab == 'request' %}
+                <h2>What would you like to learn?</h2>
+                <p>Use Post a request above to tell tutors which class you need.</p>
             {% elif user.is_tutor %}
                 <h2>No live tutor post yet</h2>
                 <p>Complete at least 60% of your profile, then select Publish Profile on your dashboard.</p>

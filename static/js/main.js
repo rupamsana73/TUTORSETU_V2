@@ -171,3 +171,7 @@ document.querySelectorAll("[data-password-toggle]").forEach(function (label) {
         });
     }
 })();
+
+for (const link of document.querySelectorAll('.ts-bottom-nav a, .ts-navbar a.nav-link')) {
+    if (link.pathname === location.pathname && !link.hash) link.setAttribute('aria-current', 'page');
+}

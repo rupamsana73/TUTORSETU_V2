@@ -123,6 +123,16 @@
             sync();
         }).observe(canvas);
     }
+    const steps = document.querySelector(".angle-steps");
+    if (steps) {
+        steps.hidden = false;
+        steps.addEventListener("click", event => {
+            const step = event.target.closest("[data-angle]");
+            if (!step) return;
+            slider.value = step.dataset.angle;
+            slider.dispatchEvent(new Event("input"));
+        });
+    }
     controls.hidden = false;
     resize();
     sync();

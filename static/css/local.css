@@ -1,0 +1,161 @@
+/* TutorSetu — ivory paper, green chalkboard, gold pencil */
+:root {
+    --paper:#faf8ef; --chalk:#063f35; --gold:#ffca64;
+    --display:Georgia,"Times New Roman",serif; --ts-bg:#fcfbf6;
+    --bs-link-color-rgb:9,107,87; --bs-link-hover-color-rgb:6,70,56;
+    --bs-primary-rgb:9,107,87;
+}
+html {scroll-padding-top:96px}
+body {font-family:"Segoe UI",system-ui,sans-serif}
+:focus-visible {outline:3px solid #ba7012;outline-offset:4px}
+.ts-navbar {padding-block:13px;background:#fffef9!important}
+.ts-navbar .nav-link[aria-current],.ts-bottom-nav a[aria-current] {color:#06604c;font-weight:700}
+.ts-brand-mark {position:relative}
+.ts-brand-mark::after {content:"";position:absolute;right:9px;top:8px;width:4px;height:10px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.ts-hero,.feed-shell {background:var(--paper)}
+.ts-hero {border-bottom:1px solid var(--ts-border)}
+main h1:not(.visually-hidden),.ts-hero h1,.teacher-steps h2,.landing .section-row h2:not(.accordion-header),.landing .journey>h2:not(.accordion-header),.landing .feed-title h2:not(.accordion-header) {
+    font-family:var(--display);font-weight:normal!important;letter-spacing:-.042em;line-height:1.08
+}
+.ts-section-title,.ts-card h1 {font-family:var(--display);letter-spacing:-.03em}
+.ts-card {box-shadow:0 4px 18px #103d3606}
+.ts-card :is(input,select,textarea):focus,.form-control:focus,.form-select:focus {border-color:var(--ts-primary)}
+.ts-footer.mt-5 {margin-top:0!important}
+.ts-footer h6.text-white-50 {color:#b3d7c8!important;letter-spacing:.09em;font-size:.74rem}
+.ts-footer li {padding-block:3px}
+.ts-bottom-nav a {min-width:0;flex:1;min-height:45px;justify-content:center}
+.ts-bottom-nav a[aria-current] i {background:#dcf2e8;border-radius:24px;padding:0 14px}
+.local-intro,.teach-local {padding:clamp(36px,4.1vw,72px) 0;background:var(--paper)}
+.local-intro .container,.teacher-layout,.local-feed,.teacher-steps {max-width:1170px}
+.local-pair,.teacher-layout {display:grid;grid-template-columns:1.05fr 1fr;gap:6%;align-items:center}
+.local-copy,.local-pair>*,.teacher-layout>* {min-width:0}
+.kicker {display:flex;align-items:center;gap:9px;color:#07664f;font:700 .74rem/1.5 system-ui;letter-spacing:.15em;text-transform:uppercase;margin:0}
+.kicker i {font-size:1rem}
+.local-copy h1 {font-size:clamp(3.7rem,6.5vw,5.95rem);line-height:1!important;margin:20px 0 28px}
+.local-copy em,.teacher-steps em,.feed-title em {color:var(--ts-primary)}
+.local-intro h1 em {position:relative;white-space:nowrap}
+.local-intro h1 em:after {content:"";position:absolute;bottom:-.04em;right:0;width:56%;height:.1em;border-radius:50%;border-top:.055em solid #eaaa34;transform:rotate(-2deg);transform-origin:left}
+.local-copy>p:not(.kicker) {font-size:clamp(1rem,1.4vw,1.165rem);max-width:40ch;line-height:1.62;color:#47645d;margin-bottom:28px}
+.local-actions,.ink-button {display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.local-actions a,.teacher-guide,.ink-button {font-size:.96rem;text-decoration:none;font-weight:650}
+.ink-button {display:inline-flex;gap:12px;background:#096b57;color:white;border-radius:50px;padding:15px 24px}
+.ink-button:hover {background:#064f42;color:white}
+.local-actions a+a:hover,.teacher-guide:hover {text-decoration:underline;text-underline-offset:5px}
+.local-intro .finder {grid-template-columns:1.1fr 1fr 1.2fr .92fr 1fr .95fr auto;margin-top:46px;padding:20px 14px;border-radius:18px}
+.local-intro .finder h2 {display:none}
+.local-intro .finder label {padding:0 14px;margin:0!important;font-size:.85rem}
+.local-intro .finder label:first-of-type {border:0}
+.local-intro .finder :is(select,input) {display:block;margin-top:5px;font-size:.93rem;min-height:27px}
+.local-intro .finder button {padding:14px 18px}
+.angle-steps:not([hidden]) {display:flex;align-items:center;gap:6px;margin-top:12px;font-size:.8rem;color:#daeee4}
+.angle-steps span {margin-right:auto}
+.angle-steps button {border-radius:8px;color:inherit;font-weight:600;background:#ffffff09;border:1px solid #ffffff40;min-height:34px;padding:4px 10px}
+.angle-steps button:is(:hover,:focus-visible) {background:var(--gold);color:var(--ink)}
+.local-feed {padding-top:46px}
+.landing .feed-title h2:not(.accordion-header) {font-size:clamp(2rem,4vw,3.2rem)}
+.local-start {display:flex;gap:28px;justify-content:space-between;align-items:center;padding:10px}
+.local-start>div:first-child {max-width:57ch}
+.local-start>div+div {min-width:35%}
+.local-start a {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;text-decoration:none;font-weight:600}
+.local-start a+a {border-top:1px solid var(--ts-border)}
+.local-start p {margin:0}
+.landing .local-start h2:not(.accordion-header) {font:normal 1.75rem/1.15 var(--display);letter-spacing:-.03em;margin:10px 0}
+.teach-local {background-color:var(--chalk);background-image:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:48px 48px;color:var(--paper)}
+.teach-local .local-copy :is(.kicker,em) {color:var(--gold)}
+.teach-local .local-copy>p:not(.kicker) {color:#e0eee6}
+.teach-local .ink-button {background:var(--gold);color:#123c32}
+.teach-local .ink-button:hover {background:#ffdb94}
+.teacher-guide {display:block;width:fit-content;color:#fff;margin-top:24px;font-weight:500;font-size:.9rem}
+.teacher-guide i {margin-left:5px}
+.planner {background:#fffef8;position:relative;padding:clamp(20px,2.6vw,38px);border-radius:19px;color:var(--ink);box-shadow:7px 8px #9ccdb6,0 18px 34px #032b2750;margin-right:8px}
+.planner-head,.estimate,.sample {display:flex;align-items:center;gap:16px;justify-content:space-between}
+.planner-head>span:last-child {font-size:.78rem;color:var(--ts-muted)}
+.sample {justify-content:start;margin:22px 0;overflow-wrap:anywhere;color:#47645d;font-size:.95rem}
+.sample h2 {font:normal 1.95rem/1.15 var(--display);letter-spacing:-.035em;color:var(--ink);margin:0 0 3px}
+#initial {flex:none;display:grid;place-items:center;border-radius:50%;width:60px;height:60px;background:#daf1e6;color:#07614b;font:1.8rem var(--display)}
+.preview-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.planner label {display:block;font-size:.82rem;font-weight:620}
+.preview-fields input {display:block;width:100%;border:1px solid #cfdbd4;border-radius:8px;background:white;font-size:.94rem;margin-top:6px;padding:10px 9px;color:var(--ink)}
+.estimate {border-top:1px dashed #a6bcb2;padding-top:18px;margin:24px 0 14px;flex-wrap:wrap;gap:6px}
+.estimate h3 {font:normal 1.45rem var(--display);letter-spacing:-.03em;margin:0}
+.estimate output {color:#07654f;font:bold 1.65rem var(--display);letter-spacing:-.035em}
+.scale span {float:right;font-variant-numeric:tabular-nums}
+.scale input {cursor:pointer;display:block;width:100%;height:32px;appearance:none;background:linear-gradient(to right,#07654f var(--level),#dbe7e0 var(--level)) center/100% 5px no-repeat;margin:0 0 4px}
+.scale input::-webkit-slider-thumb {appearance:none;width:19px;height:19px;border-radius:50%;background:var(--gold);border:3px solid var(--chalk)}
+.scale input::-moz-range-thumb {width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--chalk)}
+.planner small {display:block;color:#536963;font-size:.78rem;line-height:1.55;margin-top:9px}
+.teacher-steps {display:grid;grid-template-columns:35% 1fr;gap:6%;padding-block:64px}
+.teacher-steps h2 {font-size:clamp(2.4rem,4vw,3.6rem)}
+.teacher-steps dl {margin:0;counter-reset:step}
+.teacher-steps dt {counter-increment:step;font-size:1.07rem}
+.teacher-steps dt:before {content:"0" counter(step);display:inline-block;width:44px;color:#096b57;font:italic 1.3rem var(--display)}
+.teacher-steps dd {padding:6px 0 18px 44px;margin:0 0 18px;border-bottom:1px solid var(--ts-border);color:#4c655d;line-height:1.6}
+@media(prefers-reduced-motion:no-preference) {
+    .ink-button,.angle-steps button {transition:background .2s,transform .2s}
+    .ink-button:hover {transform:translateY(-2px)}
+    .angle-steps button:active {transform:scale(.94)}
+    .local-intro h1 em:after {animation:pencil .55s ease-out .15s backwards}
+    @keyframes pencil {from{transform:scaleX(0) rotate(-2deg)}}
+    .planner {animation:enter .42s ease-out}
+}
+@media(max-width:1199px) {
+    .local-intro .finder {grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .local-intro .finder label {border:0}
+    .local-intro .finder button {grid-column:1/-1}
+}
+@media(max-width:991px) {
+    .ts-navbar {padding-block:9px}
+    .ts-navbar .navbar-collapse {max-height:68dvh;overflow:auto;padding-bottom:12px}
+    .ts-footer {padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+    body main {padding-bottom:0}
+    .local-pair,.teacher-layout,.teacher-steps {grid-template-columns:minmax(0,1fr);gap:32px;max-width:640px;margin:auto}
+    .local-copy h1 {font-size:clamp(2.85rem,11.8vw,4.7rem);margin:14px 0 19px}
+    .local-copy>p:not(.kicker) {margin-bottom:20px}
+    .local-intro .finder {max-width:640px;margin:32px auto 0}
+    .local-start {display:block;padding:0}
+    .local-start>div+div {margin-top:14px}
+    .teacher-steps {padding-block:42px}
+    .feed-tabs {flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+    .feed-tools {min-width:0}
+    .local-feed,.feed-stream {min-width:0}
+    .teach-local,.local-intro {padding-bottom:42px}
+}
+@media(max-width:600px) {
+    .local-intro>.container,.teacher-layout,.teacher-steps,.local-feed {padding-inline:19px}
+    .local-actions {gap:16px}
+    .local-actions a {font-size:.87rem}
+    .local-actions .ink-button {padding:13px 16px;gap:8px}
+    .local-intro .finder {grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}
+    .local-intro .finder label {padding:0}
+    .local-intro .finder :is(input,select),.preview-fields input {font-size:16px;border-bottom:1px solid #cfdbd4}
+    .angle-steps button {padding:4px 7px}
+    .angle-steps {font-size:.73rem}
+    .math-board .readout {font-size:.85rem;min-width:0}
+    .preview-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .preview-fields label:first-child {grid-column:1/-1}
+    .planner {padding:19px 16px}
+    .estimate h3 {font-size:1.2rem}
+    .estimate output {font-size:1.4rem}
+    .planner .kicker {font-size:.66rem;letter-spacing:.09em}
+    .teacher-guide {margin-top:18px}
+    .sample {margin:17px 0}
+    .local-feed {padding-top:30px}
+    .landing .feed-title h2:not(.accordion-header) {font-size:1.68rem}
+}
+@media(max-width:370px) {
+    .angle-steps span {display:none}
+    .angle-steps button {flex:1}
+    .local-copy h1 {font-size:13vw}
+    .feed-title {align-items:start;flex-direction:column}
+    .local-actions {gap:10px}
+    .local-actions .ink-button {padding-inline:11px}
+    .lesson-controls {gap:6px}
+    .planner-head {gap:4px}
+}
+@media(max-width:991px) {
+    .ts-bottom-nav {background:#fffef9;box-shadow:0 -3px 16px #102f2a0a}
+    html {scroll-padding-bottom:88px}
+}
+@media(scripting:none) {
+    .teacher-layout {grid-template-columns:1fr}
+}

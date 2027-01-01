@@ -1,3 +1,6 @@
+// Refresh only on a page actually served by Django. No background wake-ups.
+try { document.cookie = 'ts_recent=1; Path=/; Max-Age=600; Secure; SameSite=Lax'; } catch {}
+
 (() => {
   const item = document.querySelector('#install-item');
   if (!item || !('serviceWorker' in navigator) || !isSecureContext) return;

@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#096b57"><title>Opening TutorSetu</title>
 <link rel="manifest" href="/app.webmanifest">
 <style>
-body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#f8faf4;color:#103d36;font:16px system-ui;text-align:center}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(125deg,#fff6df,#fafaf2 45%,#dff5eb);color:#103d36;font:16px system-ui;text-align:center}
 main{padding:24px}h1{font:bold 42px Georgia;letter-spacing:-2px;margin:24px 0 14px}
 span{color:#09745d}p{max-width:28ch;margin:auto;line-height:1.6;color:#45655e}
 .book{display:flex;justify-content:center;align-items:center;margin:auto;background:#096b57;border-radius:26px;width:96px;height:96px;box-shadow:0 10px 30px #096b5720}
@@ -24,19 +24,28 @@ button:not([hidden])~.preview{display:none}
 .preview:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#fffc,transparent 70%);animation:sweep 1.6s ease-in-out infinite}
 @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 }
+.track{margin:20px auto;width:min(60vw,225px);height:5px;overflow:hidden;background:#d8e7dd;border-radius:5px}
+.track:before{content:"";display:block;height:100%;width:56%;background:linear-gradient(90deg,#086b55,#27a283,#f2ae35);border-radius:inherit}
+@media(prefers-reduced-motion:no-preference){
+.track:before{animation:travel 1.6s ease-in-out infinite alternate}
+@keyframes travel{to{transform:translateX(79%)}}
+}
+main.failed .track{visibility:hidden}
+main.failed .book:after{animation:none}
 </style></head>
 <body><main id="ts-launch"><div class="book" aria-hidden="true"></div>
-<h1>Tutor<span>Setu</span></h1><p role="status">Opening your learning feed…</p>
-<button hidden>Try again</button><noscript><a href="/">Continue</a></noscript><div class="preview" aria-hidden="true"><i></i><b></b><b></b><b></b></div></main>
+<h1>Tutor<span>Setu</span></h1><div aria-hidden="true" class="track"></div><p role="status">Opening TutorSetu…</p>
+<button hidden>Try again</button><noscript><a href="?__ts_direct=1">Continue</a></noscript><div class="preview" aria-hidden="true"><i></i><b></b><b></b><b></b></div></main>
 <script>
 const statusText = document.querySelector('p'), retry = document.querySelector('button');
 let busy = false;
 async function start(){
   if (busy) return;
   busy = true;
+  document.querySelector('main').classList.remove('failed');
   retry.hidden = true;
-  statusText.textContent = 'Opening your learning feed…';
-  const slow = setTimeout(() => statusText.textContent = 'Starting the server. This can take about a minute.', 3000);
+  statusText.textContent = 'Opening TutorSetu…';
+  const slow = setTimeout(() => statusText.textContent = 'Getting everything ready. This can take about a minute.', 3000);
   const end = Date.now()+95000;
   while (navigator.onLine && Date.now()<end) {
     const controller = new AbortController();
@@ -45,13 +54,25 @@ async function start(){
       const r = await fetch('/healthz/',{credentials:'omit',cache:'no-store',signal:controller.signal});
       if(r.ok && (await r.json()).status==='ok'){
         clearTimeout(slow);
-        location.replace('/');
+        statusText.textContent = 'Ready to go…';
+        const appLaunch = location.pathname === '/launch.html';
+        const target = new URL(appLaunch ? '/' : location.href, location.origin);
+        let recent = false;
+        try {
+          document.cookie = 'ts_recent=1; Path=/; Max-Age=600; Secure; SameSite=Lax';
+          recent = document.cookie.split('; ').includes('ts_recent=1');
+        } catch {}
+        try { sessionStorage.setItem('tutorsetu.welcome.v1', '1'); } catch {}
+        if (!recent) target.searchParams.set('__ts_direct', '1');
+        if (target.href === location.href) location.reload();
+        else location.replace(target.href);
         return;
       }
     } catch {} finally { clearTimeout(timeout); }
     await new Promise(resolve=>setTimeout(resolve,4500));
   }
   clearTimeout(slow);
+  document.querySelector('main').classList.add('failed');
   busy = false;
   retry.hidden = false;
   statusText.textContent = navigator.onLine ? 'The server is taking longer than usual.' : 'You’re offline. Reconnect to open TutorSetu.';

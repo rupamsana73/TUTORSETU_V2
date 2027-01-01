@@ -1,4 +1,4 @@
-const cacheName = 'tutorsetu-launch-v2';
+const cacheName = 'tutorsetu-launch-v3';
 const launch = '/launch.html';
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName);

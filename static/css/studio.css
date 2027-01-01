@@ -244,3 +244,47 @@ input[type=file] { max-width:100% }
 @keyframes ts-welcome-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 @keyframes ts-welcome-up { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
 @keyframes ts-welcome-out { 0%,74% { opacity: 1 } 100% { opacity: 0; visibility: hidden } }
+
+/* Loading feedback lives outside the interactive controls. */
+.ts-navigating::before {
+    content:""; position:fixed; inset:0 0 auto; height:3px; z-index:1100;
+    pointer-events:none; background:linear-gradient(90deg,#096b57,#26ab87 85%,#ffc866);
+    transform-origin:left;
+}
+.feed-tabs:has(.ts-pending) a[aria-current]:not(.ts-pending) {border-color:transparent}
+.feed-tabs a.ts-pending {color:#096b57; border-color:#096b57}
+.ts-skeleton ~ * {display:none!important}
+.ts-skeleton > div {
+    position:relative; overflow:hidden; margin:0 0 18px; padding:clamp(18px,4vw,26px);
+    background:white; border:1px solid #dce8e2; border-radius:21px;
+    box-shadow:0 5px 18px #103d3606;
+}
+.ts-skeleton :is(i,b) {display:block; height:12px; background:#eaf1ee; border-radius:20px}
+.ts-skeleton i {float:left; width:48px; height:48px; border-radius:50%; background:#d8f2e8}
+.ts-skeleton b:nth-child(2) {margin:5px 0 10px 62px; width:32%; height:15px; background:#dcece6}
+.ts-skeleton b:nth-child(3) {margin-left:62px; width:44%}
+.ts-skeleton b:nth-child(4) {margin:32px 0 14px; width:68%; height:21px}
+.ts-skeleton b:last-child {margin-top:22px; height:30px; width:90px; box-shadow:100px 0 #edf4f0}
+.ts-skeleton > div:nth-child(2) i {background:#fff0d0}
+.ts-skeleton > div:nth-child(2) b:nth-child(4) {width:84%}
+@media (prefers-reduced-motion:no-preference) {
+    .ts-navigating::before {animation:ts-progress 9s ease-out both}
+    @keyframes ts-progress {from{transform:scaleX(.03)} 16%{transform:scaleX(.64)} to{transform:scaleX(.94)}}
+    .ts-skeleton > div::after {
+        content:""; position:absolute; inset:0;
+        background:linear-gradient(105deg,transparent 32%,#fffC 50%,transparent 68%);
+        animation:ts-glint 1.5s ease-in-out infinite;
+    }
+    @keyframes ts-glint {from{transform:translateX(-100%)} to{transform:translateX(100%)}}
+    .feed-tabs a,.feed-title a,.social-actions button,.btn-ts-primary {
+        transition:transform .16s ease,color .18s,border-color .18s,background-color .18s,box-shadow .18s;
+    }
+    :is(.feed-tabs a,.feed-title a,.social-actions button,.btn-ts-primary):active {transform:scale(.96)}
+    .feed-stream article.feed-post {transition:box-shadow .22s,border-color .22s}
+    @media (hover:hover) {
+        .feed-stream article.feed-post:hover {border-color:#b6d9cc;box-shadow:0 9px 28px #1345380f}
+        .feed-title a:hover {transform:translateY(-2px);box-shadow:0 5px 14px #096b5726}
+    }
+    .social-actions .ts-confirmed {display:inline-block; animation:ts-pop .38s ease-out}
+    @keyframes ts-pop {40%{transform:scale(1.35) rotate(-9deg)} 72%{transform:scale(.94)}}
+}

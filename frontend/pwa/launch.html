@@ -13,10 +13,21 @@ span{color:#09745d}p{max-width:28ch;margin:auto;line-height:1.6;color:#45655e}
 @keyframes turn{50%{transform:perspective(120px) rotateY(-145deg) skewY(-10deg)}}
 @media(prefers-reduced-motion:reduce){.book:after{animation:none}}
 button{margin:20px 0;padding:12px 24px;border:0;border-radius:99px;background:#096b57;color:white;font:inherit;cursor:pointer}
+.preview{position:relative;overflow:hidden;margin:28px auto 0;width:min(74vw,340px);padding:19px;box-sizing:border-box;background:white;border-radius:20px;border:1px solid #dce8e2;box-shadow:0 10px 32px #103d3609}
+.preview i,.preview b{display:block;background:#e7f0ec;border-radius:16px;height:10px}
+.preview i{float:left;width:38px;height:38px;border-radius:50%;background:#d8f2e8}
+.preview b:nth-child(2){margin:4px 0 8px 50px;width:40%}
+.preview b:nth-child(3){margin-left:50px;width:55%}
+.preview b:last-child{margin-top:24px;width:85%;height:15px}
+button:not([hidden])~.preview{display:none}
+@media(prefers-reduced-motion:no-preference){
+.preview:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#fffc,transparent 70%);animation:sweep 1.6s ease-in-out infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+}
 </style></head>
 <body><main id="ts-launch"><div class="book" aria-hidden="true"></div>
 <h1>Tutor<span>Setu</span></h1><p role="status">Opening your learning feed…</p>
-<button hidden>Try again</button><noscript><a href="/">Continue</a></noscript></main>
+<button hidden>Try again</button><noscript><a href="/">Continue</a></noscript><div class="preview" aria-hidden="true"><i></i><b></b><b></b><b></b></div></main>
 <script>
 const statusText = document.querySelector('p'), retry = document.querySelector('button');
 let busy = false;

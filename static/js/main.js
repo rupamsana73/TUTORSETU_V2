@@ -111,3 +111,63 @@ document.querySelectorAll("[data-password-toggle]").forEach(function (label) {
     window.addEventListener('pagehide', dismiss);
     intro.hidden = false;
 })();
+
+// Keep native navigation, history and form validation. Only show slow transitions.
+(() => {
+    const tabs = document.querySelector('.feed-tabs');
+    let delay, expiry, placeholder, pending;
+    const root = document.documentElement;
+    const status = document.createElement('div');
+    status.className = 'visually-hidden';
+    status.setAttribute('role', 'status');
+    document.body.append(status);
+
+    function reset() {
+        clearTimeout(delay);
+        clearTimeout(expiry);
+        root.classList.remove('ts-navigating');
+        pending?.classList.remove('ts-pending');
+        placeholder?.remove();
+        status.textContent = '';
+    }
+    function begin(link) {
+        reset();
+        pending = link;
+        delay = setTimeout(() => {
+            root.classList.add('ts-navigating');
+            status.textContent = link ? 'Loading ' + link.textContent.trim() : 'Loading page';
+            if (!link) return;
+            link.classList.add('ts-pending');
+            placeholder = document.createElement('div');
+            placeholder.className = 'ts-skeleton';
+            placeholder.setAttribute('aria-hidden', 'true');
+            placeholder.innerHTML = '<div><i></i><b></b><b></b><b></b><b></b><b></b></div>'.repeat(2);
+            tabs.after(placeholder);
+        }, 180);
+        expiry = setTimeout(reset, 15000);
+    }
+    for (const name of ['pageshow', 'pagehide', 'offline']) window.addEventListener(name, reset);
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') reset(); });
+    if (window.navigation) {
+        window.navigation.addEventListener('navigate', e => {
+            reset();
+            const url = new URL(e.destination.url);
+            if (e.hashChange || e.downloadRequest != null || url.origin !== location.origin ||
+                url.pathname.startsWith('/media/') || e.destination.sameDocument) return;
+            const link = tabs && [...tabs.querySelectorAll('a')].find(a => a.href === url.href);
+            begin(link);
+            e.signal.addEventListener('abort', reset, {once: true});
+        });
+    } else {
+        window.addEventListener('click', e => {
+            const a = e.target.closest?.('a[href]');
+            if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey ||
+                e.altKey || a.target || a.hasAttribute('download') || a.hash ||
+                a.origin !== location.origin || a.pathname.startsWith('/media/')) return;
+            begin(tabs?.contains(a) ? a : null);
+        });
+        window.addEventListener('submit', e => {
+            if (!e.defaultPrevented && !e.target.target) begin(null);
+        });
+    }
+})();

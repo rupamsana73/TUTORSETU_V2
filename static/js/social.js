@@ -20,6 +20,7 @@ document.addEventListener('submit', async event => {
         icon.className = 'bi bi-' + (like ? 'heart' : 'bookmark') + (on ? '-fill' : '');
         const label = like ? (on ? ' Liked ' : ' Like ') + data.likes : (on ? ' Saved' : ' Save');
         button.replaceChildren(icon, label);
+        if (on) icon.classList.add("ts-confirmed");
         button.setAttribute('aria-pressed', String(on));
         form.action = new URL('../' + (on ? 'un' : '') + action + '/', form.action).href;
     } catch {

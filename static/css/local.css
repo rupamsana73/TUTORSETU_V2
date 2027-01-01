@@ -159,3 +159,66 @@ main h1:not(.visually-hidden),.ts-hero h1,.teacher-steps h2,.landing .section-ro
 @media(scripting:none) {
     .teacher-layout {grid-template-columns:1fr}
 }
+
+/* A lightweight page shell while the next Django response is in flight. */
+:root {
+    --wash:radial-gradient(ellipse at 94% 4%,#d7f0e5a8,transparent 51%),
+        linear-gradient(119deg,#fff6e0 0%,#faf9f1 43%,#f0f8f4 100%);
+    --ts-radius:20px;
+    --ts-muted:#445f58;
+}
+body,.local-intro,.feed-shell,.ts-hero,.page-wait {background:var(--wash)}
+body {background-repeat:no-repeat;background-color:#f8faf5;background-size:100% max(100vh,850px)}
+.landing {background:linear-gradient(#fffefa,#f7fbf9)}
+.teach-local {
+    background-image:linear-gradient(#ffffff0b 1px,transparent 1px),
+        linear-gradient(90deg,#ffffff0b 1px,transparent 1px),linear-gradient(122deg,#08362f,#085d4c 72%,#0a473d);
+    background-size:48px 48px,48px 48px,100% 100%;
+}
+main :is(.ts-card,.card,.feed-post,.composer,.finder,.planner,.tiles a) {border-radius:var(--ts-radius)}
+main :is(p,dd,.accordion-body,.form-text) {line-height:1.65;text-wrap:pretty}
+main :is(h1,h2,h3) {text-wrap:balance}
+main :is(.ts-card,.feed-post) p.small,main .form-text {font-size:.925rem}
+main .form-label,.finder label {font-weight:600;line-height:1.45}
+main :is(.form-control,.form-select) {line-height:1.5}
+.ts-bottom-nav a {font-size:.74rem;font-weight:550}
+.page-wait {position:fixed;inset:0;overflow:hidden;z-index:1019;overscroll-behavior:contain}
+.wait-wrap {max-width:1160px;margin:auto;padding:clamp(28px,5vw,64px) 22px}
+.wait-heading {width:min(65%,300px);height:35px;border-radius:14px;background:#d3e6dd;margin:0 0 50px}
+.wait-heading::after {content:"";display:block;position:relative;top:48px;width:72%;height:11px;border-radius:8px;background:#deebe4}
+.page-wait .ts-skeleton {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.page-wait .ts-skeleton>div {margin:0}
+.page-wait-compact .wait-wrap {max-width:515px}
+.page-wait-compact .ts-skeleton {grid-template-columns:1fr}
+.page-wait-compact .ts-skeleton b:nth-child(4),.page-wait-compact .ts-skeleton b:nth-child(5) {width:100%;height:45px;border-radius:10px}
+.page-wait-compact .ts-skeleton b:last-child {width:100%;height:42px;box-shadow:none;background:#cde5da}
+@media(max-width:767px) {
+    :root {--ts-radius:17px}
+    .page-wait .ts-skeleton {grid-template-columns:1fr;gap:14px}
+    .wait-wrap {padding-inline:16px}
+    main :is(.form-control,.form-select):not(.input-group *) {font-size:1rem}
+    .feed-post p,.discussion .post-text {font-size:1rem;line-height:1.65}
+    .feed-author div,.feed-tabs a {font-size:.875rem}
+    .ts-bottom-nav a {min-height:46px}
+}
+@media(prefers-reduced-motion:no-preference) {
+    html {scroll-behavior:smooth}
+    .page-wait {animation:ts-fade .15s ease-out}
+    main:not(.no-motion) {animation:ts-arrive .26s ease-out}
+    @keyframes ts-fade {from {opacity:0}}
+    @keyframes ts-arrive {from {opacity:.64;translate:0 5px}}
+    .ts-bottom-nav i,.ink-button i,.local-start i,.teacher-guide i {display:inline-block;transition:transform .2s ease}
+    .ts-bottom-nav a:active i {transform:scale(.88)}
+    .ts-navbar .nav-link {transition:background-color .18s,color .18s;border-radius:12px}
+    .ts-card,.tiles a,.feed-post {transition:border-color .2s,box-shadow .2s,transform .2s}
+    @media(hover:hover) {
+        .ts-navbar .nav-link:hover {background:#e4f4eb}
+        .ts-card-hover:hover,.tiles a:hover {transform:translateY(-2px);box-shadow:0 10px 24px #15362b12}
+        .local-start a:hover i,.ink-button:hover .bi-arrow-right {transform:translateX(4px)}
+        .teacher-guide:hover i {transform:translateY(3px)}
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    html {scroll-behavior:auto}
+    .ts-card-hover:hover,.tiles a:hover,.btn-ts-primary:hover {transform:none}
+}

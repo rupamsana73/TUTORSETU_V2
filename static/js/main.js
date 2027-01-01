@@ -116,6 +116,9 @@ document.querySelectorAll("[data-password-toggle]").forEach(function (label) {
 (() => {
     const tabs = document.querySelector('.feed-tabs');
     let delay, expiry, placeholder, pending;
+    const main = document.querySelector('#main-content');
+    const nav = document.querySelector('.ts-navbar');
+    const card = '<div><i></i><b></b><b></b><b></b><b></b><b></b></div>';
     const root = document.documentElement;
     const status = document.createElement('div');
     status.className = 'visually-hidden';
@@ -127,23 +130,49 @@ document.querySelectorAll("[data-password-toggle]").forEach(function (label) {
         clearTimeout(expiry);
         root.classList.remove('ts-navigating');
         pending?.classList.remove('ts-pending');
+        if (placeholder?.classList.contains('page-wait')) {
+            document.querySelectorAll('[data-ts-waiting]').forEach(el => {
+                el.inert = false;
+                el.removeAttribute('data-ts-waiting');
+            });
+        }
         placeholder?.remove();
+        placeholder = null;
         status.textContent = '';
     }
-    function begin(link) {
+    function begin(link, destination, showPage = true) {
         reset();
         pending = link;
         delay = setTimeout(() => {
             root.classList.add('ts-navigating');
             status.textContent = link ? 'Loading ' + link.textContent.trim() : 'Loading page';
-            if (!link) return;
-            link.classList.add('ts-pending');
+            if (link) {
+                link.classList.add('ts-pending');
+                placeholder = document.createElement('div');
+                placeholder.className = 'ts-skeleton';
+                placeholder.setAttribute('aria-hidden', 'true');
+                placeholder.innerHTML = card.repeat(2);
+                tabs.after(placeholder);
+                return;
+            }
+            if (!showPage || !main || document.querySelector('.modal.show, .offcanvas.show')) return;
             placeholder = document.createElement('div');
-            placeholder.className = 'ts-skeleton';
+            placeholder.className = 'page-wait';
             placeholder.setAttribute('aria-hidden', 'true');
-            placeholder.innerHTML = '<div><i></i><b></b><b></b><b></b><b></b><b></b></div>'.repeat(2);
-            tabs.after(placeholder);
-        }, 180);
+            const path = destination.pathname;
+            const compact = /^\/(login|register|password-reset)(\/|$)/.test(path);
+            if (compact) placeholder.classList.add('page-wait-compact');
+            const top = nav?.getBoundingClientRect().bottom || 0;
+            placeholder.style.top = Math.max(0, Math.min(top, 90)) + 'px';
+            placeholder.innerHTML = '<div class="wait-wrap"><div class="wait-heading"></div>' +
+                '<div class="ts-skeleton">' + card.repeat(compact ? 1 : 4) + '</div></div>';
+            for (const el of [main, document.querySelector('.ts-footer')]) {
+                if (!el || el.inert) continue;
+                el.dataset.tsWaiting = '';
+                el.inert = true;
+            }
+            document.body.append(placeholder);
+        }, 160);
         expiry = setTimeout(reset, 15000);
     }
     for (const name of ['pageshow', 'pagehide', 'offline']) window.addEventListener(name, reset);
@@ -155,19 +184,21 @@ document.querySelectorAll("[data-password-toggle]").forEach(function (label) {
             if (e.hashChange || e.downloadRequest != null || url.origin !== location.origin ||
                 url.pathname.startsWith('/media/') || e.destination.sameDocument) return;
             const link = tabs && [...tabs.querySelectorAll('a')].find(a => a.href === url.href);
-            begin(link);
+            begin(link, url, !e.formData);
             e.signal.addEventListener('abort', reset, {once: true});
         });
     } else {
         window.addEventListener('click', e => {
             const a = e.target.closest?.('a[href]');
             if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey ||
-                e.altKey || a.target || a.hasAttribute('download') || a.hash ||
+                e.altKey || a.target || a.hasAttribute('download') || (a.hash && a.pathname === location.pathname && a.search === location.search) ||
                 a.origin !== location.origin || a.pathname.startsWith('/media/')) return;
-            begin(tabs?.contains(a) ? a : null);
+            begin(tabs?.contains(a) ? a : null, a);
         });
         window.addEventListener('submit', e => {
-            if (!e.defaultPrevented && !e.target.target) begin(null);
+            if (e.defaultPrevented || e.target.target) return;
+            const url = new URL(e.target.action);
+            if (url.origin === location.origin) begin(null, url, e.target.method === 'get');
         });
     }
 })();
